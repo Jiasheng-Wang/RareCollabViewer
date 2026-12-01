@@ -1,0 +1,115 @@
+:host { display: block; margin-top: 22px; container: gnomad / inline-size; }
+
+/* gnomAD on the left (three quarters), outside resources on the right; one column when the card is narrow.
+   The constraint block below uses the same split, so the two resource columns line up. */
+.top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); gap: 20px 36px; align-items: start; }
+.main { min-width: 0; }
+.side { min-width: 0; padding-left: 32px; border-left: 1px solid var(--results-line); }
+.links { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.links a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
+.links .ext { flex: none; opacity: .75; }
+/* A resource with nothing for this sample (All of Us on GRCh37): greyed, no link */
+.links .off { display: inline-flex; align-items: baseline; gap: 7px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: help; }
+.links .off .why { font-size: 12px; font-weight: 400; }
+@container gnomad (max-width: 820px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--results-line); }
+  .links { flex-direction: row; flex-wrap: wrap; gap: 8px 22px; }
+}
+
+.ref-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ref-head h4 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.status .spinner { width: 14px; height: 14px; }
+.status.err { color: var(--danger); }
+
+/* Tables inside the variant card: same look as the family table */
+.scroll { max-width: 100%; overflow-x: auto; }
+.ref { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ref th, .ref td { padding: 7px 14px 7px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--results-line); }
+.ref thead th { padding-top: 0; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; vertical-align: bottom; }
+.ref tbody th { font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.ref tbody tr:last-child th, .ref tbody tr:last-child td { border-bottom: 0; }
+.ref .r { text-align: right; }
+.ref .tip-i { margin-left: 5px; vertical-align: -2px; }
+
+/* Summary: a label column, then one column per dataset, all of equal width, across the whole left part */
+.sum { width: 100%; min-width: 460px; table-layout: fixed; }
+.sum th:first-child { width: 190px; }
+.sum thead th:not(:first-child) { color: var(--ink); font-size: 13px; font-weight: 600; }
+.ver { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: var(--muted); white-space: normal; }
+.sum td b { font-weight: 600; }
+/* Total: set apart by a line on its left */
+.sum .tot { padding-left: 14px; border-left: 1px solid var(--results-line); }
+.sub { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
+.absent { color: var(--muted); font-weight: 500; vertical-align: middle !important; border-bottom: 0 !important; }
+.absent.one { vertical-align: top !important; }
+.absent > span:first-child { display: inline-flex; padding: 3px 9px; border-radius: 6px; border: 1px dashed var(--line-strong); }
+/* Why there is no Total (GRCh38) */
+.foot { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.foot .tip-i { margin-left: 6px; vertical-align: -3px; }
+.pass { color: var(--cb-pos-ink); font-weight: 600; }
+.fail {
+  display: inline-flex; align-items: center; height: 21px; margin: 0 5px 3px 0; padding: 0 7px; border-radius: 5px;
+  font-size: 12px; font-weight: 600; cursor: help; background: var(--cb-weak-bg); color: var(--cb-weak-ink);
+}
+
+/* rsID, flags, how gnomAD writes the variant (under the links) */
+.facts { display: flex; flex-direction: column; gap: 12px; margin: 18px 0 0; }
+.facts dt { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.facts dd { margin: 3px 0 0; font-weight: 500; overflow-wrap: anywhere; }
+.facts .tip-i { margin-left: 0; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.flagchip {
+  display: inline-flex; align-items: center; height: 22px; margin: 0 6px 4px 0; padding: 0 8px; border-radius: 6px;
+  font-size: 12.5px; font-weight: 600; cursor: help; color: var(--cb-weak-ink); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--cb-weak-ink) 35%, transparent);
+}
+
+.more { padding-top: 12px; }
+.linkbtn { display: inline; padding: 0; border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 500; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Breakdown by genetic ancestry group and sex */
+.breakdown { margin-top: 12px; }
+.seg { display: inline-flex; gap: 2px; margin-bottom: 10px; padding: 2px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button {
+  height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--ink-2);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+/* full width of the card, numbers to the right as on the gnomAD site */
+.pops { width: 100%; min-width: 560px; }
+.pops th:first-child { width: 34%; min-width: 210px; }
+.pops td { padding-left: 18px; }
+.pops tr.sex:first-of-type th, .pops tr.pop + tr.sex th, .pops tr.pop + tr.sex td { border-top: 1px solid var(--line-strong); }
+.pops tr.total th, .pops tr.total td { font-weight: 600; color: var(--ink); border-top: 1px solid var(--line-strong); }
+.pm {
+  display: inline-flex; align-items: center; height: 18px; margin-left: 7px; padding: 0 6px; border-radius: 5px;
+  font-size: 11px; font-weight: 600; color: var(--primary); background: var(--primary-soft);
+}
+
+.tip-i {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+  border: 1px solid currentColor; font-size: 10px; font-weight: 700; font-style: normal; cursor: help; color: var(--muted);
+}
+.tip-i:hover, .tip-i:focus-visible { color: var(--primary); }
+
+.short { display: none; text-decoration: none; }
+
+/* Phones: both datasets stay in view; labels and releases wrap, headers shorten */
+@media (max-width: 640px) {
+  .ref th, .ref td { padding-right: 10px; }
+  .sum, .pops { min-width: 0; width: 100%; }
+  .sum th:first-child { width: 40%; }
+  .sum.three th:first-child { width: 30%; }
+  .sum.three { font-size: 13px; }
+  .sum .tot { padding-left: 8px; }
+  .ref tbody th { white-space: normal; }
+  .pops { font-size: 13px; }
+  .pops th:first-child { min-width: 0; }
+  .pops th, .pops td { padding-right: 6px; }
+  .pops td { padding-left: 6px; white-space: nowrap; }
+  .pops .long { display: none; }
+  .pops .short { display: inline; }
+}

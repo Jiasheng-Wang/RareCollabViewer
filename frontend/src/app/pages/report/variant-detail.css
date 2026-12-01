@@ -11,11 +11,14 @@
 .flag.dx { color: color-mix(in srgb, var(--st-solved) 72%, var(--ink)); border: 1px solid color-mix(in srgb, var(--st-solved) 45%, transparent); }
 .flag.ch { color: var(--cb-weak-ink); border: 1px solid color-mix(in srgb, var(--cb-weak-ink) 35%, transparent); }
 
-/* The modules, one under another, with a line between them */
-.mods { border-top: 1px solid var(--results-line); }
-.mods > * { padding: 3px 0; }
+/* The modules, one under another with a line between them, as bands across the whole card (over its
+   side and bottom padding, --card-x / --card-b), every other one in a lighter tone. A band is the
+   module's own background, so it folds and unfolds with it. */
+.mods { margin: 0 calc(-1 * var(--card-x, 0px)) calc(-1 * var(--card-b, 0px)); border-top: 1px solid var(--results-line); }
+.mods > * { padding: 3px var(--card-x, 0px); }
+.mods > :nth-child(even) { background: var(--results-alt); }
 .mods > * + * { border-top: 1px solid var(--results-line); }
-.mods > :last-child { padding-bottom: 0; }
+.mods > :last-child { padding-bottom: var(--card-b, 0px); }
 .evidence .vmod-body { padding-bottom: 4px; }
 .grow { flex: 1; min-width: 0; }
 

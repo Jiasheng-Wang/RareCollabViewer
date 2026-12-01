@@ -1,0 +1,77 @@
+:host { display: block; margin-top: 22px; container: constraint / inline-size; }
+
+/* Constraint on the left (three quarters), outside resources on the right, as in the gnomAD block above;
+   one column when the card is narrow */
+.top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); gap: 20px 36px; align-items: start; }
+.main { min-width: 0; }
+.side { min-width: 0; padding-left: 32px; border-left: 1px solid var(--results-line); }
+.links { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.links a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
+.links .ext { flex: none; opacity: .75; }
+@container constraint (max-width: 820px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--results-line); }
+  .links { flex-direction: row; flex-wrap: wrap; gap: 8px 22px; }
+}
+
+.ref-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+.ref-head h4 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.ver { font-size: 12.5px; color: var(--muted); }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.status .spinner { width: 14px; height: 14px; }
+.status.err { color: var(--danger); }
+.linkbtn { display: inline; padding: 0; border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 500; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.scroll { max-width: 100%; overflow-x: auto; }
+.ref { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ref th, .ref td { padding: 7px 18px 7px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--results-line); }
+.ref thead th { padding-top: 0; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; vertical-align: bottom; }
+.ref tbody th { font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.ref tbody tr:last-child th, .ref tbody tr:last-child td { border-bottom: 0; }
+.ref .r { text-align: right; }
+.cons { width: 100%; min-width: 560px; }
+.cons th:first-child { width: 120px; }
+
+.metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; }
+.m { white-space: nowrap; }
+.m:first-child { min-width: 82px; }
+.oe { display: inline-flex; align-items: center; gap: 10px; }
+.ci { margin-left: 5px; color: var(--muted); }
+
+/* o/e with its 90% CI on a 0-1.6 scale; the tick marks o/e = 1 */
+.bar { flex: none; overflow: visible; }
+.track { stroke: var(--results-line); stroke-width: 1; }
+.one { stroke: var(--line-strong); stroke-width: 1.5; }
+.ci-line { stroke: color-mix(in srgb, var(--primary) 40%, transparent); stroke-width: 4; stroke-linecap: round; }
+.dot { fill: var(--primary); stroke: var(--results-bg); stroke-width: 1.5; }
+
+.cflags { margin-top: 10px; }
+.flagchip {
+  display: inline-flex; align-items: center; height: 22px; margin: 0 6px 4px 0; padding: 0 8px; border-radius: 6px;
+  font-size: 12.5px; font-weight: 600; cursor: help; color: var(--cb-weak-ink); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--cb-weak-ink) 35%, transparent);
+}
+.foot { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+.tip-i {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+  border: 1px solid currentColor; font-size: 10px; font-weight: 700; font-style: normal; cursor: help; color: var(--muted);
+}
+.tip-i:hover, .tip-i:focus-visible { color: var(--primary); }
+
+.short { display: none; text-decoration: none; }
+
+/* Phones: the metrics go under each other and the headers shorten, instead of the table scrolling */
+@media (max-width: 640px) {
+  .ref th, .ref td { padding-right: 8px; }
+  .cons { min-width: 0; width: 100%; font-size: 13px; }
+  .cons th:first-child { width: auto; }
+  .ref thead th { white-space: normal; }
+  .long { display: none; }
+  .short { display: inline; }
+  .metrics { flex-direction: column; align-items: flex-start; }
+  .oe { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .ci { display: block; margin-left: 0; }
+}

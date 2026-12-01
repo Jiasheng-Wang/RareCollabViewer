@@ -18,6 +18,7 @@
 CONDA_ENV=jwconda
 DB=/home/jiashengw/RareCollabViewerDev/test/portal.db
 OUT=/home/jiashengw/RareCollabViewerDev/test/json_output
+DEPENDENCE=/home/jiashengw/RareCollabViewerDev/dependence     # gnomAD for the variant page (gnomad/ inside)
 PORT=12221
 LOG=/home/jiashengw/RareCollabViewerDev/server/rcviewer.log    # one file, appended by every run
 RUN_MINUTES=355           # stop a little before the time limit so the server shuts down cleanly
@@ -42,7 +43,7 @@ fi
 
 # ---- Serve ----
 START=$(date +%s)
-timeout --signal=INT "${RUN_MINUTES}m" rcviewer serve --db "$DB" --out "$OUT" --port "$PORT"
+timeout --signal=INT "${RUN_MINUTES}m" rcviewer serve --db "$DB" --out "$OUT" --dependence "$DEPENDENCE" --port "$PORT"
 STATUS=$?
 UPTIME_S=$(( $(date +%s) - START ))
 echo "$(date '+%F %T') server stopped after $(( UPTIME_S / 60 )) min (exit $STATUS)"

@@ -19,3 +19,12 @@ __pycache__/
 node_modules/
 dist/
 .ipynb_checkpoints/
+
+*.egg-info/
+
+# Portal data (patient data): DB and per-sample JSON
+*.db
+*.db-*
+*.sqlite
+json_output/
+portal_data/

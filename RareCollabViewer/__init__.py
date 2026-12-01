@@ -1,5 +1,5 @@
 """RareCollabViewer: build and browse a per-patient portal of RareCollab results."""
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 from .sampletable import ReadSampleTable
 from .phenotype import LoadOrganSystems

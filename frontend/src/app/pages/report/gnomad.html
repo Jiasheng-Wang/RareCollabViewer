@@ -1,0 +1,189 @@
+<!-- gnomAD on the left, outside resources on the right; the breakdown underneath, full width -->
+<div class="top">
+  <div class="main">
+    <div class="ref-head">
+      <h4>gnomAD</h4>
+      <span class="tip-i" [rcvTip]="about">i</span>
+    </div>
+
+    @switch (load().state) {
+      @case ('loading') {
+        <p class="status"><span class="spinner" aria-hidden="true"></span>Loading gnomAD…</p>
+      }
+      @case ('skipped') {
+        <p class="status">Not looked up in gnomAD: {{ $any(load()).message }}.</p>
+      }
+      @case ('error') {
+        <p class="status err">
+          Couldn't load gnomAD: {{ $any(load()).message }}
+          <button type="button" class="linkbtn" (click)="retry()">Try again</button>
+        </p>
+      }
+      @default {
+        @if (!anyAvailable()) {
+          <p class="status">gnomAD is not set up on this server.</p>
+        } @else {
+          <div class="scroll">
+            <table class="ref sum" [class.three]="columns().length > 2">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Field</span></th>
+                  @for (d of columns(); track d.data) {
+                    <th scope="col" [class.tot]="d.data === 'total'">{{ title(d) }}@if (d.data === 'total') {
+                      <span class="ver">Exomes + genomes</span>
+                    } @else if (d.version) { <span class="ver">{{ d.version }}</span> }</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @if (!found().length) {
+                  <tr>
+                    <th scope="row">In gnomAD</th>
+                    @for (d of datasets(); track d.data) {
+                      <td class="absent one">
+                        <span>{{ absent(d) }}</span>
+                        @if (d.same_position) { <span class="sub">gnomAD lists another allele at this position</span> }
+                      </td>
+                    }
+                  </tr>
+                }
+                @for (row of found().length ? rows : []; track row.key; let first = $first) {
+                  <tr>
+                    <th scope="row">{{ row.label }}@if (row.tip) { <span class="tip-i" [rcvTip]="row.tip">i</span> }</th>
+                    @for (d of columns(); track d.data) {
+                      @if (d.record; as r) {
+                        <td class="num" [class.tot]="d.data === 'total'">
+                          @switch (row.key) {
+                            @case ('filters') {
+                              @if (d.data === 'total') { <span class="empty-val">{{ dash }}</span> }
+                              @else {
+                                @for (f of r.filters; track f.key) { <span class="fail" [rcvTip]="f.tip">{{ f.label }}</span> }
+                                @empty { <span class="pass">Pass</span> }
+                              }
+                            }
+                            @case ('ac') { {{ fmtCount(r.ac) }} }
+                            @case ('an') { {{ fmtCount(r.an) }} }
+                            @case ('af') { <b>{{ fmtAf(r.af) }}</b> }
+                            @case ('faf') { {{ fmtAf(r.faf95_popmax) }} }
+                            @case ('popmax') {
+                              @if (r.popmax; as p) { {{ fmtAf(p.af) }}<span class="sub">{{ p.label }}</span> }
+                              @else { <span class="empty-val">{{ dash }}</span> }
+                            }
+                            @case ('nhom') { {{ fmtCount(r.nhom) }} }
+                          }
+                        </td>
+                      } @else if (first) {
+                        <td class="absent" [attr.rowspan]="rows.length">
+                          <span>{{ absent(d) }}</span>
+                          @if (d.same_position) { <span class="sub">gnomAD lists another allele at this position</span> }
+                        </td>
+                      }
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (noTotal()) {
+            <p class="foot">No Total: the exomes and genomes are from different gnomAD releases.<span class="tip-i" [rcvTip]="noTotalTip">i</span></p>
+          }
+        }
+      }
+    }
+  </div>
+
+  <aside class="side" aria-label="External resources and identifiers">
+    @if (links().length) {
+      <div class="ref-head"><h4>External resources</h4></div>
+      <ul class="links">
+        @for (l of links(); track l.label) {
+          <li>
+            @if (l.url) {
+              <a [href]="l.url" target="_blank" rel="noopener noreferrer" [title]="l.tip">{{ l.label }}<svg class="ext" width="12" height="12"
+                 viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" /></svg></a>
+            } @else {
+              <span class="off" [rcvTip]="l.tip">{{ l.label }} <span class="why">{{ l.note }}</span></span>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (rsids().length || flags().length || listedAs().length) {
+      <dl class="facts">
+        @if (rsids().length) {
+          <div>
+            <dt>dbSNP</dt>
+            <dd class="mono">
+              @for (r of rsids(); track r; let last = $last) {
+                @if (dbsnp(r); as url) { <a [href]="url" target="_blank" rel="noopener noreferrer" title="This rsID in dbSNP">{{ r }}</a> }
+                @else { {{ r }} }@if (!last) {, }
+              }
+            </dd>
+          </div>
+        }
+        @if (flags().length) {
+          <div>
+            <dt>Flags</dt>
+            <dd>
+              @for (f of flags(); track f.label) {
+                <span class="flagchip" [rcvTip]="f.tip + (found().length > 1 ? ' (' + f.where.join(', ') + ')' : '')">{{ f.label }}</span>
+              }
+            </dd>
+          </div>
+        }
+        @if (listedAs().length) {
+          <div>
+            <dt>Written in gnomAD as<span class="tip-i" [rcvTip]="'The same change with longer alleles; matched by trimming the bases they share at the end.'">i</span></dt>
+            <dd class="mono">{{ listedAs().join(' · ') }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </aside>
+</div>
+
+@if (load().state === 'ok' && shown(); as s) {
+  <div class="more">
+    <button type="button" class="linkbtn" [attr.aria-expanded]="breakdownOpen()" aria-controls="gnomad-breakdown"
+            (click)="breakdownOpen.set(!breakdownOpen())">
+      {{ breakdownOpen() ? 'Hide' : 'Show' }} genetic ancestry and sex
+    </button>
+  </div>
+  @if (breakdownOpen()) {
+    <div id="gnomad-breakdown" class="breakdown">
+      @if (sources().length > 1) {
+        <div class="seg" role="group" aria-label="Dataset">
+          @for (d of sources(); track d.data) {
+            <button type="button" [attr.aria-pressed]="s.data === d.data" (click)="pick.set(d.data)">{{ title(d) }}</button>
+          }
+        </div>
+      }
+      <div class="scroll">
+        <table class="ref pops">
+          <caption class="sr-only">gnomAD {{ s.data === 'total' ? 'exomes and genomes' : s.data }} by genetic ancestry group and sex</caption>
+          <thead>
+            <tr>
+              <th scope="col">Genetic ancestry group</th>
+              <th scope="col" class="r"><span class="long">Allele count</span><abbr class="short" title="Allele count">AC</abbr></th>
+              <th scope="col" class="r"><span class="long">Allele number</span><abbr class="short" title="Allele number">AN</abbr></th>
+              <th scope="col" class="r"><span class="long">Allele frequency</span><abbr class="short" title="Allele frequency">AF</abbr></th>
+              <th scope="col" class="r"><span class="long">Homozygotes</span><abbr class="short" title="Homozygotes">Hom</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of breakdown(); track p.label) {
+              <tr [class]="p.kind">
+                <th scope="row">{{ p.label }}@if (p.popmax) { <span class="pm" title="Popmax: the highest frequency among the groups gnomAD compares">popmax</span> }</th>
+                <td class="r num">{{ fmtCount(p.ac) }}</td>
+                <td class="r num">{{ fmtCount(p.an) }}</td>
+                <td class="r num">{{ fmtAf(p.af) }}</td>
+                <td class="r num">{{ fmtCount(p.nhom) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

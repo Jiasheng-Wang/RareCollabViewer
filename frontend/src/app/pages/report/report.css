@@ -77,9 +77,12 @@ rcv-sample-info { margin-top: 18px; padding-top: 12px; border-top: 1px solid var
 
 /* The list has no card; a variant is a card with rounded corners like the patient card */
 .view { padding-top: 16px; }
+/* --card-x / --card-b: side and bottom padding, which the variant's module bands reach over (clipped
+   to the rounded corners) */
 .variant .view {
-  padding: 18px 24px 20px; background: var(--results-bg);
-  border: 3px solid var(--results-frame); border-radius: 14px;
+  --card-x: 24px; --card-b: 20px;
+  padding: 18px var(--card-x) var(--card-b); background: var(--results-bg);
+  border: 3px solid var(--results-frame); border-radius: 14px; overflow: clip;
 }
 .vmsg { margin: 16px 24px; }
 .missing { margin-top: 16px; padding: 40px 24px; text-align: center; }
@@ -91,7 +94,7 @@ rcv-sample-info { margin-top: 18px; padding-top: 12px; border-top: 1px solid var
   .patient { padding: 16px 14px 18px; }
   .report-head h1 { font-size: 22px; }
   .tabs { padding-top: 8px; }
-  .variant .view { padding: 14px 14px 16px; border-radius: 12px; }
+  .variant .view { --card-x: 14px; --card-b: 16px; padding: 14px var(--card-x) var(--card-b); border-radius: 12px; }
   .variant .tabbar.stuck::before, .variant .tabbar.stuck::after { height: 12px; }
   .variant .tabbar.stuck::after { border-radius: 12px 12px 0 0; }
   .vmsg { margin: 14px; }

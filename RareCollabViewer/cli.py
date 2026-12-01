@@ -79,6 +79,7 @@ def main(argv=None):
     p.add_argument("--host", default="127.0.0.1", help="Default 127.0.0.1: this machine only (use an SSH tunnel)")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--session-hours", type=int, default=12, help="How long a login lasts (default 12)")
+    p.add_argument("--dependence", help="Dependence folder: gnomAD is read from its gnomad/ subfolder")
 
     args = parser.parse_args(argv)
     try:
@@ -106,7 +107,8 @@ def main(argv=None):
         elif args.command == "user":
             _user_command(args)
         else:
-            ServePortal(args.db, args.out, host=args.host, port=args.port, session_hours=args.session_hours)
+            ServePortal(args.db, args.out, host=args.host, port=args.port, session_hours=args.session_hours,
+                        dependence_dir=args.dependence)
         return 0
     except (ValueError, FileNotFoundError, RuntimeError) as e:
         print(f"[ERROR] {e}", file=sys.stderr)

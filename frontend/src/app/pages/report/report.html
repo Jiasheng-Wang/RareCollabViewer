@@ -70,7 +70,7 @@
         @if (current(); as v) {
           @for (cur of [v]; track cur.index) {
             <rcv-variant-detail [variant]="cur" [sections]="sections()" [modules]="modules()" [byVarId]="byVarId()"
-                                [layout]="layout()" [sex]="d.sample.sex" [(folds)]="modFolds"
+                                [layout]="layout()" [sex]="d.sample.sex" [build]="d.sample.genome_build" [(folds)]="modFolds"
                                 [diseaseGene]="diseaseGene()" (openVariant)="openVariant($event)" />
           }
         } @else {

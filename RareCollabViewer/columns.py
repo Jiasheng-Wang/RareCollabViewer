@@ -50,8 +50,10 @@ NO_JUDGMENT = {
 # collapse_if_empty: start folded, titled "<name> - No information", when every value is empty or 0
 # family: drawn as the Family block (relatives' genotypes; RareCollab 3.0 trio annotation). It is
 #   always shown, folded to one line when no relatives were supplied.
+# gnomad_constraint: the gene's gnomAD constraint table (read from the dependence folder) is drawn
+#   under this section's fields
 DETAIL_SECTIONS = [
-    {"name": "Gene information", "collapse_if_empty": False, "columns": [
+    {"name": "Gene information", "collapse_if_empty": False, "gnomad_constraint": True, "columns": [
         ("geneSymbol",           "Gene",    "text", None),
         ("gnomadGenePLI",        "pLI",     "num",  "gnomAD probability of LoF intolerance"),
         ("gnomadGeneOELof",      "LoF o/e", "num",  "gnomAD observed/expected LoF ratio"),
@@ -186,6 +188,7 @@ def column_layout():
     """Layout sent to the web front end."""
     return {
         "sections": [{"name": s["name"], "collapse_if_empty": s["collapse_if_empty"], "family": s.get("family", False),
+                      "gnomad_constraint": s.get("gnomad_constraint", False),
                       "columns": [{"key": k, "label": l, "kind": kind, "tip": tip} for k, l, kind, tip in s["columns"]]}
                      for s in DETAIL_SECTIONS],
         "evidence": [{"name": n, "category": cat, "short": short, "conclusion": c, "reasoning": r,

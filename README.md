@@ -321,11 +321,46 @@ rcviewer user list --db portal.db
 Changes take effect immediately, also for users who are logged in. Grants follow a data source
 when it is renamed. Five failed logins in a row lock that username for 15 minutes.
 
+## gnomAD
+
+The variant page shows gnomAD for the variant (exomes and genomes side by side, each with its
+release, plus their total when both come from the same release, as on the gnomAD site; on GRCh38
+they don't, and a line under the table says so; filters,
+allele count and number, frequency, popmax, homozygotes, the breakdown by genetic ancestry and
+sex) and for its gene (the constraint table). These are reference data, not
+patient data, so they live in the **dependence folder**, outside the repo, under fixed names:
+
+```
+dependence/gnomad/
+    hg19/genomes.tsv.gz (+ .tbi)    gnomAD v2.1             one row per variant, bgzipped and
+    hg19/exomes.tsv.gz  (+ .tbi)    gnomAD v2.1             tabix-indexed, chromosomes without "chr"
+    hg38/genomes.tsv.gz (+ .tbi)    gnomAD v3.1.2
+    hg38/exomes.tsv.gz  (+ .tbi)    gnomAD v2.1.1 (GRCh38 liftover)
+    constraint.tsv                  gnomAD v2.1.1 lof_metrics.by_gene (both builds)
+    versions.tsv                    file, build, data, version, source, built: the labels on the page
+```
+
+These are the releases RareCollab uses. The four tables are made by `gnomad_build.py` (it
+downloads gnomAD's per-chromosome VCFs, keeps the columns the page shows and writes the folder
+above); `constraint.tsv` is RareCollab's `gnomad.v2.1.1.lof_metrics.by_gene.txt`, copied. The sample's
+genome build (from its data source) picks hg19 or hg38.
+
+The server reads these files while it runs (`reference.py`, with a small tabix reader in
+`tabix.py`; no pysam needed). Replacing a file with a new release, under the same name, shows up on
+the next page load without a restart; update `versions.tsv` with it so the page names the new
+release. A missing file only makes its block say "not available". The browser never contacts
+gnomAD or any other outside site on its own: the links beside the tables (gnomAD, ClinVar, UCSC and
+All of Us for the variant; gnomAD, OMIM, ClinVar and GeneCards for the gene; dbSNP for an rsID) open
+only when clicked, in a new tab without a referrer (`frontend/src/app/core/links.ts`).
+
 ## Web portal
 
 ```bash
-rcviewer serve --db portal.db --out json_output [--port 8000] [--session-hours 12]
+rcviewer serve --db portal.db --out json_output [--dependence /path/to/dependence] [--port 8000] [--session-hours 12]
 ```
+
+With `--dependence`, the variant page shows gnomAD from the folder's `gnomad/` subfolder (see
+[gnomAD](#gnomad)); without it, those blocks say "not available".
 
 The server listens on 127.0.0.1 (this machine only). From a laptop, open an SSH tunnel to the
 node running it and browse to http://localhost:8000 :
@@ -347,13 +382,15 @@ data sources granted to the user. Interactive API docs (log in there with `POST 
 | `GET /api/samples/{sample_id}/variants` | the RareCollab result (`columns` + `data`, rows in final rank order) |
 | `GET /api/organ-systems` | organ systems in display order and the HPO release they were mapped with |
 | `GET /api/layout` | how result columns are grouped and labelled, label meanings, Family block texts (`columns.py`) |
+| `GET /api/reference/variant?build=&variant=` | gnomAD exome and genome frequencies of one variant (`variant`: chrom_pos_ref_alt as in varId), with each release |
+| `GET /api/reference/gene?symbol=` | gnomAD constraint of one gene |
 | `GET /api/health` | version check, no login needed |
 
 ### Keeping it running on skyriver
 
 `deploy/serve_portal.sbatch` runs the server on droidnode002 (debugq) for about 6 hours and
 queues the next job to start when it ends. Edit the settings at the top (conda env, DB, JSON
-folder, port), then:
+folder, dependence folder, port), then:
 
 ```bash
 sbatch deploy/serve_portal.sbatch     # start
@@ -387,6 +424,6 @@ development build.
 | `src/app/core/` | API calls, sign-in state and route guards, theme, reading results (`variants.ts`, `family.ts`) |
 | `src/app/core/organ-icons.ts` | the 17 organ-system icons |
 | `src/app/shared/helix.ts` | the animated DNA helix (landing and sign-in pages) |
-| `src/app/pages/` | landing, sign-in, change password, signed-in layout, overview, samples, report (`report/`: candidates, variant page, Family block, phenotype panel) |
+| `src/app/pages/` | landing, sign-in, change password, signed-in layout, overview, samples, report (`report/`: candidates, variant page, Family block, gnomAD blocks, phenotype panel) |
 
 Fonts (IBM Plex) are bundled into the build, so the site makes no requests outside the server.

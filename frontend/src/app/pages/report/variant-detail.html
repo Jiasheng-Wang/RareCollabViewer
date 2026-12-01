@@ -34,7 +34,8 @@
   <span class="vid mono" [title]="varId()">{{ varId() }}</span>
 </div>
 
-<!-- One card for the variant: modules one under another, each folds on its own -->
+<!-- One card for the variant: modules one under another, each folds on its own (all start folded but
+     Evidence); every other module is a lighter band, which folds with it -->
 <div class="mods">
   @let infoFolded = folded('info');
   <section class="vmod" [class.folded]="infoFolded">
@@ -50,6 +51,10 @@
         <dl class="grid">
           @for (t of info(); track t.label) { <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" /> }
         </dl>
+        @if (build() && varId()) {
+          <rcv-gnomad [build]="build()!" [variant]="varId()" [breakdownOpen]="!folded('gnomad-breakdown')"
+                      (breakdownOpenChange)="setFolded('gnomad-breakdown', !$event)" />
+        }
       </div>
     }
   </section>
@@ -60,7 +65,7 @@
                   [collapsed]="folded(s.key)" (collapsedChange)="setFolded(s.key, $event)"
                   (openVariant)="openVariant.emit($event)" />
     } @else {
-      @let sFolded = folded(s.key, s.foldedByDefault);
+      @let sFolded = folded(s.key);
       <section class="vmod" [class.folded]="sFolded">
         <header class="vmod-head can-fold" (click)="setFolded(s.key, !sFolded)">
           <h3>
@@ -145,4 +150,5 @@
       <dl class="grid blank">@for (t of s.blank; track t.label) { <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" /> }</dl>
     }
   }
+  @if (s.constraint && gene()) { <rcv-constraint [gene]="gene()" /> }
 </ng-template>

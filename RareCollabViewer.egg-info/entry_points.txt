@@ -1,2 +1,0 @@
-[console_scripts]
-rcviewer = RareCollabViewer.cli:main

@@ -111,7 +111,11 @@ export interface VariantTable {
 
 /** How result columns are grouped and labelled (server: columns.py). */
 export interface LayoutColumn { key: string; label: string; kind: 'text' | 'int' | 'num'; tip: string | null; }
-export interface LayoutSection { name: string; collapse_if_empty: boolean; family?: boolean; columns: LayoutColumn[]; }
+export interface LayoutSection {
+  name: string; collapse_if_empty: boolean; family?: boolean;
+  gnomad_constraint?: boolean;           // the gene's gnomAD constraint table goes under this section's fields
+  columns: LayoutColumn[];
+}
 export interface EvidenceModule {
   name: string;
   category: string | null;
@@ -141,6 +145,53 @@ export interface Health {
   status: string;
   version: string;
   schema_version: number;
+}
+
+// ---- Reference data (server: reference.py), read from the dependence folder; null = not in the file ----
+
+export interface GnomadCounts { ac: number | null; an: number | null; nhom: number | null; af: number | null; }
+export interface GnomadGroup extends GnomadCounts { key: string; label: string; }
+/** A gnomAD filter or flag, with what it means. */
+export interface GnomadNote { key: string; label: string; tip: string; }
+export interface GnomadRecord {
+  variant: string;                       // as gnomAD writes it: chrom-pos-ref-alt
+  rsid: string | null;
+  filters: GnomadNote[];                 // empty: PASS
+  ac: number | null; an: number | null; af: number | null; nhom: number | null;
+  xx: GnomadCounts | null; xy: GnomadCounts | null;
+  populations: GnomadGroup[];            // the genetic ancestry groups of this release
+  popmax: { key: string; label: string; af: number | null } | null;
+  faf95: number | null;
+  faf95_popmax: number | null;
+  flags: GnomadNote[];                   // low-complexity region, segmental duplication, non-PAR
+}
+export interface GnomadDataset {
+  data: 'exomes' | 'genomes';
+  available: boolean;                    // false: this server has no such file
+  version: string | null;                // e.g. "gnomAD v3.1.2"
+  source: string | null;
+  record: GnomadRecord | null;           // null: not in this dataset
+  same_position: boolean;                // not found, but gnomAD has another allele at this position
+}
+export interface GnomadVariant {
+  build: string; variant: string; datasets: GnomadDataset[];
+  skipped: string | null;                // why it was not looked up (very long alleles)
+}
+
+export interface ConstraintRow {
+  obs: number | null; exp: number | null; oe: number | null; oe_lower: number | null; oe_upper: number | null;
+  z: number | null; pli?: number | null;
+}
+export interface GeneConstraint {
+  gene: string;
+  available: boolean;                    // false: this server has no constraint file
+  found: boolean;
+  version: string | null;
+  source: string | null;
+  transcript?: string | null;
+  gene_id?: string | null;               // Ensembl gene ID
+  flags?: GnomadNote[];
+  syn?: ConstraintRow; mis?: ConstraintRow; lof?: ConstraintRow;
 }
 
 /** Thin wrapper over the JSON API. Every call resolves or rejects with an HttpErrorResponse. */
@@ -183,6 +234,34 @@ export class Api {
   }
   private organCache: Promise<OrganSystems> | null = null;
   health() { return firstValueFrom(this.http.get<Health>('/api/health')); }
+
+  /** gnomAD frequencies of a variant (varId) in a genome build; kept for the session, retried after a failure. */
+  gnomad(build: string, variant: string) {
+    const params = new HttpParams().set('build', build).set('variant', variant);
+    return this.cached(this.gnomadCache, `${build}|${variant}`,
+                       () => firstValueFrom(this.http.get<GnomadVariant>('/api/reference/variant', { params })));
+  }
+  private gnomadCache = new Map<string, Promise<GnomadVariant>>();
+  /** gnomAD constraint of a gene. */
+  constraint(symbol: string) {
+    const params = new HttpParams().set('symbol', symbol);
+    return this.cached(this.constraintCache, symbol,
+                       () => firstValueFrom(this.http.get<GeneConstraint>('/api/reference/gene', { params })));
+  }
+  private constraintCache = new Map<string, Promise<GeneConstraint>>();
+
+  private cached<T>(cache: Map<string, Promise<T>>, key: string, load: () => Promise<T>): Promise<T> {
+    let p = cache.get(key);
+    if (!p) {
+      p = load().catch((err) => {
+        cache.delete(key);
+        throw err;
+      });
+      if (cache.size > 500) cache.clear();
+      cache.set(key, p);
+    }
+    return p;
+  }
 }
 
 /** Human-readable message for a failed API call. */

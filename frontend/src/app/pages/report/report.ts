@@ -46,8 +46,8 @@ export class Report {
   protected readonly tabLabel = tabLabel;
 
   // Candidate table state and what is folded (sample information, variant modules), kept while
-  // switching tabs; reset for another sample
-  protected infoCollapsed = signal(false);
+  // switching tabs; reset for another sample. The sample information starts folded to its summary row.
+  protected infoCollapsed = signal(true);
   protected modFolds = signal<Record<string, boolean>>({});
   protected candFilter = signal('');
   protected candPage = signal(1);
@@ -139,7 +139,7 @@ export class Report {
     this.variantsError.set(null);
     this.variants.set(null);
     this.candFilter.set(untracked(this.gene)?.trim() ?? '');
-    this.infoCollapsed.set(false);
+    this.infoCollapsed.set(true);
     this.modFolds.set({});
     this.candPage.set(1);
     this.lastView = undefined;

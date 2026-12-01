@@ -1,0 +1,93 @@
+<!-- gnomAD constraint on the left, outside resources for the gene on the right -->
+<div class="top">
+  <div class="main">
+    @switch (load().state) {
+      @case ('loading') {
+        <div class="ref-head"><h4>gnomAD constraint</h4></div>
+        <p class="status"><span class="spinner" aria-hidden="true"></span>Loading…</p>
+      }
+      @case ('error') {
+        <div class="ref-head"><h4>gnomAD constraint</h4></div>
+        <p class="status err">
+          Couldn't load gnomAD constraint: {{ $any(load()).message }}
+          <button type="button" class="linkbtn" (click)="retry()">Try again</button>
+        </p>
+      }
+      @case ('ok') {
+        @if (data(); as d) {
+          <div class="ref-head">
+            <h4>gnomAD constraint</h4>
+            @if (d.version) { <span class="ver">{{ d.version }}</span> }
+            @if (d.available) { <span class="tip-i" [rcvTip]="about">i</span> }
+          </div>
+          @if (!d.available) {
+            <p class="status">gnomAD is not set up on this server.</p>
+          } @else if (d.found) {
+            <div class="scroll">
+              <table class="ref cons">
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="r"><span class="long">Expected SNVs</span><abbr class="short" title="Expected SNVs">Exp.</abbr></th>
+                    <th scope="col" class="r"><span class="long">Observed SNVs</span><abbr class="short" title="Observed SNVs">Obs.</abbr></th>
+                    <th scope="col">Constraint metrics</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of views(); track v.key) {
+                    <tr>
+                      <th scope="row">{{ v.label }}</th>
+                      <td class="r num">{{ fmt(v.row.exp, 1) }}</td>
+                      <td class="r num">{{ count(v.row.obs) }}</td>
+                      <td class="num">
+                        <div class="metrics">
+                          <span class="m">{{ v.first }}</span>
+                          <span class="m oe">
+                            <span>{{ v.oe }}@if (v.ci) { <span class="ci">{{ v.ci }}</span> }</span>
+                            @if (v.bar; as b) {
+                              <svg class="bar" [attr.width]="bar.width" [attr.height]="bar.height" aria-hidden="true">
+                                <line class="track" [attr.x1]="bar.pad" [attr.x2]="bar.width - bar.pad" [attr.y1]="bar.height / 2" [attr.y2]="bar.height / 2" />
+                                <line class="one" [attr.x1]="b.one" [attr.x2]="b.one" y1="2" [attr.y2]="bar.height - 2" />
+                                @if (b.lo !== null && b.hi !== null) {
+                                  <line class="ci-line" [attr.x1]="b.lo" [attr.x2]="b.hi" [attr.y1]="bar.height / 2" [attr.y2]="bar.height / 2" />
+                                }
+                                <circle class="dot" [attr.cx]="b.x" [attr.cy]="bar.height / 2" r="3.6" />
+                              </svg>
+                            }
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (d.flags?.length) {
+              <p class="cflags">
+                @for (f of d.flags; track f.key) { <span class="flagchip" [rcvTip]="f.tip">{{ f.label }}</span> }
+              </p>
+            }
+            @if (d.transcript) { <p class="foot">Canonical transcript <span class="mono">{{ d.transcript }}</span></p> }
+          } @else {
+            <p class="status">No gnomAD constraint for {{ d.gene }} in this release.</p>
+          }
+        }
+      }
+    }
+  </div>
+
+  @if (links().length) {
+    <aside class="side" aria-label="External resources for the gene">
+      <div class="ref-head"><h4>External resources</h4></div>
+      <ul class="links">
+        @for (l of links(); track l.label) {
+          <li>
+            <a [href]="l.url" target="_blank" rel="noopener noreferrer" [title]="l.tip">{{ l.label }}<svg class="ext" width="12" height="12"
+               viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5" /></svg></a>
+          </li>
+        }
+      </ul>
+    </aside>
+  }
+</div>

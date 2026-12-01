@@ -7,7 +7,9 @@ import {
   isZeroOrEmpty, location, zygosity,
 } from '../../core/variants';
 import { Tip } from '../../shared/tip';
+import { Constraint } from './constraint';
 import { Family } from './family';
+import { Gnomad } from './gnomad';
 
 /** One field on the page. `full` is set when `text` is a shortened preview of a long value. */
 interface Tile {
@@ -21,8 +23,8 @@ interface Tile {
 }
 interface SectionView {
   name: string; key: string; noInfo: boolean; filled: Tile[]; blank: Tile[];
-  foldedByDefault: boolean;              // a section RareCollab collapses when it has nothing for the variant
   family: LayoutSection | null;          // drawn as the Family module
+  constraint: boolean;                   // the gene's gnomAD constraint table goes under the fields
 }
 interface ModuleView {
   name: string; category: string | null; categoryCss: string;
@@ -38,14 +40,19 @@ function longTile(label: string, value: string, limit: number, unit: string, mon
   return { label, text: value.slice(0, 40) + '…', mono, full: value, sub: `${value.length.toLocaleString()} ${unit}${sub ? ' · ' + sub : ''}` };
 }
 
+/** What starts open; everything else (the modules, the gnomAD breakdown) starts folded */
+const OPEN_BY_DEFAULT = new Set(['evidence']);
+
 /**
  * One candidate variant as one card: variant, gene, family and RNA modules, then the evidence agents.
- * Each module folds on its own; which ones are folded is kept by the sample page (`folds`), so it
- * carries over to the next variant opened.
+ * Each module folds on its own and all start folded except Evidence (its agents listed, each closed),
+ * so the card opens as a short list of titles. Which ones the user opened or folded is kept by the
+ * sample page (`folds`), so it carries over to the next variant opened. gnomAD (frequencies under the
+ * variant information, constraint under the gene information) is read from the server's dependence folder.
  */
 @Component({
   selector: 'rcv-variant-detail',
-  imports: [NgTemplateOutlet, Tip, Family],
+  imports: [NgTemplateOutlet, Tip, Family, Gnomad, Constraint],
   templateUrl: './variant-detail.html',
   styleUrl: './variant-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +66,8 @@ export class VariantDetail {
   readonly diseaseGene = input<string | null>(null);
   readonly layout = input<Layout | null>(null);
   readonly sex = input<Sex | null>(null);
+  /** Genome build of the sample's data source (GRCh37 / GRCh38), for gnomAD */
+  readonly build = input<string | null>(null);
   readonly openVariant = output<number>();
   /** Module key -> folded, for the modules the user has folded or unfolded */
   readonly folds = model<Record<string, boolean>>({});
@@ -110,7 +119,7 @@ export class VariantDetail {
         name: s.name,
         key: s.family ? 'family' : `section:${s.name}`,
         family: s.family ? s : null,
-        foldedByDefault: s.collapse_if_empty && noInfo,
+        constraint: !!s.gnomad_constraint,
         noInfo,
         filled: s.columns.filter((c) => !isEmpty(v.values[c.key])).map(tile),
         blank: s.columns.filter((c) => isEmpty(v.values[c.key])).map(tile),
@@ -152,8 +161,9 @@ export class VariantDetail {
   });
   protected allOpen = computed(() => this.openModules().size === this.moduleViews().length && this.moduleViews().length > 0);
 
-  protected folded(key: string, byDefault = false) {
-    return this.folds()[key] ?? byDefault;
+  /** Folded as the user left it in this sample, else folded unless it opens by default */
+  protected folded(key: string) {
+    return this.folds()[key] ?? !OPEN_BY_DEFAULT.has(key);
   }
 
   protected setFolded(key: string, folded: boolean) {

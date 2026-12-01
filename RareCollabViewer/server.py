@@ -1,7 +1,8 @@
 """Web server: login + JSON API over the portal DB, and the web front end (static files in web/).
 
 Every data endpoint only returns samples from data sources the logged-in user may see
-(admins see all). A sample the user may not see is reported as not found.
+(admins see all). A sample the user may not see is reported as not found. The reference endpoints
+(gnomAD) return public reference data read from the dependence folder, and need a login too.
 Interactive API docs: /api/docs
 """
 import re
@@ -15,6 +16,7 @@ from .columns import column_layout
 from .config import STATUS_VALUES
 from .db import SCHEMA_VERSION, _open_db
 from .phenotype import _organ_systems, _phenotype_payload
+from .reference import _gene_constraint, _gnomad_variant, _reference_summary
 from .users import (_check_new_password, _create_session, _hash_password, _session_user, _token_hash,
                     _verify_password)
 
@@ -46,8 +48,8 @@ _SAMPLE_FROM = """
 """
 
 
-def create_app(db_path, out_dir, session_hours=12):
-    """Build the FastAPI app for one portal (DB + JSON folder)."""
+def create_app(db_path, out_dir, session_hours=12, dependence_dir=None):
+    """Build the FastAPI app for one portal (DB + JSON folder; reference data from dependence_dir)."""
     from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
     from fastapi.responses import FileResponse
     from pydantic import BaseModel
@@ -55,6 +57,7 @@ def create_app(db_path, out_dir, session_hours=12):
     from . import __version__
 
     db_path, out_dir = Path(db_path).resolve(), Path(out_dir).resolve()
+    dependence_dir = Path(dependence_dir).resolve() if dependence_dir else None
     app = FastAPI(title="RareCollabViewer", version=__version__,
                   docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
 
@@ -348,6 +351,27 @@ def create_app(db_path, out_dir, session_hours=12):
         """How result columns are grouped and labelled on the variant page (see columns.py)."""
         return column_layout()
 
+    # ---- Reference data: patient-independent, read live from the dependence folder (reference.py) ----
+    @app.get("/api/reference/variant", tags=["reference"])
+    def reference_variant(
+        user=Depends(data_user),
+        build: str = Query(..., max_length=16, description="Genome build of the sample: GRCh37 or GRCh38"),
+        variant: str = Query(..., max_length=2100, description="chrom_pos_ref_alt, as in RareCollab's varId"),
+    ):
+        """gnomAD exome and genome frequencies of one variant, with the release of each."""
+        try:
+            return _gnomad_variant(dependence_dir, build, variant)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.get("/api/reference/gene", tags=["reference"])
+    def reference_gene(user=Depends(data_user), symbol: str = Query(..., max_length=64)):
+        """gnomAD constraint of one gene: observed and expected variants, o/e with its 90% CI, Z, pLI."""
+        try:
+            return _gene_constraint(dependence_dir, symbol)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
     @app.get("/api/health", tags=["status"])
     def health():
         return {"status": "ok", "version": __version__, "schema_version": SCHEMA_VERSION}
@@ -365,11 +389,12 @@ def create_app(db_path, out_dir, session_hours=12):
     return app
 
 
-def ServePortal(db_path, out_dir, host="127.0.0.1", port=8000, session_hours=12):
+def ServePortal(db_path, out_dir, host="127.0.0.1", port=8000, session_hours=12, dependence_dir=None):
     """Start the web portal for a DB + JSON folder (blocks until stopped).
 
     host="127.0.0.1" (default) accepts connections from the same machine only; reach it through
-    an SSH tunnel. Logins last session_hours.
+    an SSH tunnel. Logins last session_hours. dependence_dir: the dependence folder; the variant
+    page reads gnomAD from its gnomad/ subfolder while the server runs (see reference.py).
     """
     try:
         import uvicorn
@@ -391,9 +416,17 @@ def ServePortal(db_path, out_dir, host="127.0.0.1", port=8000, session_hours=12)
     if not n_systems:
         print("[NOTE] Organ systems not loaded: phenotype icons stay empty until you run "
               "LoadOrganSystems(db_path, dependence_dir).")
+    if dependence_dir is None:
+        print("[NOTE] No dependence folder given: gnomAD blocks on the variant page say 'not available' "
+              "(rcviewer serve --dependence DIR).")
+    elif not (Path(dependence_dir) / "gnomad").is_dir():
+        print(f"[WARNING] {Path(dependence_dir) / 'gnomad'} not found: gnomAD blocks say 'not available'.")
+    else:
+        print("gnomAD files in " + str(Path(dependence_dir) / "gnomad") + ":\n  "
+              + "\n  ".join(_reference_summary(dependence_dir)))
     if host not in ("127.0.0.1", "localhost"):
         print(f"[WARNING] host={host} accepts connections from other machines over plain HTTP. "
               f"Keep the default 127.0.0.1 and use an SSH tunnel.")
 
     print(f"Serving {db_path.name} at http://{host}:{port}  (API docs: /api/docs; Ctrl+C to stop)")
-    uvicorn.run(create_app(db_path, out_dir, session_hours), host=host, port=port, log_level="warning")
+    uvicorn.run(create_app(db_path, out_dir, session_hours, dependence_dir), host=host, port=port, log_level="warning")

@@ -56,6 +56,7 @@
   --results-frame: #b0dbd8;
   --results-frame-ink: #0b5560;
   --results-bg: #f7fbfb;
+  --results-alt: #ffffff;       /* every other module of an open variant, as a lighter band */
   --results-line: var(--line);
   --results-panel: var(--surface);
   --results-divider: var(--line);
@@ -87,7 +88,7 @@
     --st-solved: #199e70; --st-candidates: #c98500; --st-unsolved: #3987e5; --st-unknown: #d55181; --st-none: #3a515d;
     --cat-dna: #5aa7e8; --cat-rna: #e79a55; --cat-pheno: #a58bea;
     --patient-bg: #13243b; --patient-line: #2a4369;
-    --results-frame: #256060; --results-frame-ink: #d7f0f1; --results-bg: #0c191f;
+    --results-frame: #256060; --results-frame-ink: #d7f0f1; --results-bg: #0c191f; --results-alt: #0f1e27;
     --cb-pos-bg: #173528; --cb-pos-ink: #86d6a8; --cb-weak-bg: #3a2e16; --cb-weak-ink: #ebc274;
     --cb-neg-bg: #3d2121; --cb-neg-ink: #f2a19a; --cb-neu-bg: #1d2f38; --cb-neu-ink: #b3c6cf;
     --tip-bg: #e2ecf0; --tip-ink: #08141b;
@@ -108,7 +109,7 @@
   --st-solved: #199e70; --st-candidates: #c98500; --st-unsolved: #3987e5; --st-unknown: #d55181; --st-none: #3a515d;
   --cat-dna: #5aa7e8; --cat-rna: #e79a55; --cat-pheno: #a58bea;
   --patient-bg: #13243b; --patient-line: #2a4369;
-  --results-frame: #256060; --results-frame-ink: #d7f0f1; --results-bg: #0c191f;
+  --results-frame: #256060; --results-frame-ink: #d7f0f1; --results-bg: #0c191f; --results-alt: #0f1e27;
     --cb-pos-bg: #173528; --cb-pos-ink: #86d6a8; --cb-weak-bg: #3a2e16; --cb-weak-ink: #ebc274;
     --cb-neg-bg: #3d2121; --cb-neg-ink: #f2a19a; --cb-neu-bg: #1d2f38; --cb-neu-ink: #b3c6cf;
     --tip-bg: #e2ecf0; --tip-ink: #08141b;

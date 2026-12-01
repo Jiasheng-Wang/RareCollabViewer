@@ -1,0 +1,21 @@
+# Patient / genomic data
+*.bam
+*.bai
+*.cram
+*.crai
+*.vcf
+*.vcf.gz
+*.tbi
+*.csv
+*.tsv
+
+# Secrets / env
+.env
+*.pem
+
+# Python / Node build artifacts
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.ipynb_checkpoints/

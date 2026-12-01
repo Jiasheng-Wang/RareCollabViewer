@@ -1,0 +1,222 @@
+<header class="page-head">
+  @if (scoped()) {
+    <p class="eyebrow">Data source</p>
+    <h1>{{ name() }}</h1>
+  } @else {
+    <h1>Samples</h1>
+  }
+  <p class="sub">
+    @if (data(); as d) {
+      @if (!unknownSource()) {
+        {{ d.total.toLocaleString() }} {{ d.total === 1 ? 'sample' : 'samples' }}{{ filtered() ? (d.total === 1 ? ' matches the filters' : ' match the filters') : (scoped() ? '' : ' across all data sources') }}@if (genomeBuild(); as g) { <span class="build-tag">· {{ g }}</span> }
+      }
+    } @else { &nbsp; }
+  </p>
+</header>
+
+@if (unknownSource()) {
+  <div class="panel missing">
+    <h2>Data source not available</h2>
+    <p>This data source does not exist, or it has not been shared with you.</p>
+    <a routerLink="/overview" class="btn btn-ghost">Go to the overview</a>
+  </div>
+} @else {
+<section class="panel list" #listPanel>
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input class="input" type="search" placeholder="Patient ID, gene, annotation" aria-label="Search samples by patient ID, gene, annotation or analysis"
+             [value]="searchText()" (input)="onSearch($any($event.target).value)" (keydown.enter)="searchNow()" />
+    </div>
+    <div class="search gene-search">
+      <span class="gene-tag" aria-hidden="true">Gene</span>
+      <input class="input mono" type="search" placeholder="e.g. LMNA" aria-label="Find samples with this gene among their candidates"
+             title="Samples that have this gene among their candidates, with where it ranks"
+             [value]="geneText()" (input)="onGene($any($event.target).value)" (keydown.enter)="geneNow()" />
+    </div>
+    @if (!scoped()) {
+      <!-- [selected] on the options, not [value] on the select: the options arrive later and the select would show the first -->
+      <select class="input select source" aria-label="Data source" (change)="setParams({ source: $any($event.target).value })">
+        <option value="" [selected]="!source()">All data sources</option>
+        @for (s of sources(); track s.name) { <option [value]="s.name" [selected]="s.name === source()">{{ s.name }}</option> }
+      </select>
+    }
+    @if (listOrgans().length) {
+      <div class="systems" #systemsBox>
+        <button type="button" class="input select sys-btn" [class.on]="selectedSystems().length" aria-haspopup="true"
+                [attr.aria-expanded]="systemsOpen()" (click)="systemsOpen.set(!systemsOpen())">
+          Organ systems
+          @if (selectedSystems().length) { <span class="sys-count">{{ selectedSystems().length }}</span> }
+        </button>
+        @if (systemsOpen()) {
+          <div class="sys-panel panel" role="group" aria-label="Show samples with HPO terms in all of these organ systems">
+            <p class="sys-help">Samples with HPO terms in <b>all</b> selected systems</p>
+            <div class="sys-grid">
+              @for (s of listOrgans(); track s.key) {
+                <button type="button" class="sys-opt" [class.on]="selectedSystems().includes(s.key)"
+                        [attr.aria-pressed]="selectedSystems().includes(s.key)" (click)="toggleSystem(s.key)">
+                  <rcv-organ-icon [key]="s.key" [size]="18" />{{ s.label }}
+                </button>
+              }
+            </div>
+            @if (selectedSystems().length) {
+              <button type="button" class="btn btn-quiet sys-clear" (click)="setParams({ systems: null })">Clear organ systems</button>
+            }
+          </div>
+        }
+      </div>
+    }
+    <div class="status-filter" role="group" aria-label="Diagnostic status">
+      <button type="button" [class.on]="!status()" [attr.aria-pressed]="!status()" (click)="setParams({ status: null })">All</button>
+      @for (s of statuses; track s) {
+        <button type="button" [class.on]="status() === s" [attr.aria-pressed]="status() === s" (click)="setParams({ status: s })">
+          <i [class]="'st-dot ' + statusCss(s)"></i>{{ s }}
+        </button>
+      }
+    </div>
+    @if (filtered()) {
+      <button type="button" class="btn btn-quiet clear" (click)="clearFilters()">Clear filters</button>
+    }
+    @if (selectedOrgans().length) {
+      <div class="chips" aria-label="Organ-system filter">
+        @for (s of selectedOrgans(); track s.key) {
+          <button type="button" class="chip" [title]="'Remove ' + s.label" (click)="toggleSystem(s.key)">
+            <rcv-organ-icon [key]="s.key" [size]="14" />{{ s.label }}
+            <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (error(); as e) {
+    <div class="alert" role="alert"><span>{{ e }}</span>
+      <button type="button" class="btn btn-quiet" (click)="retry()">Try again</button></div>
+  }
+
+  <div class="table-wrap" [class.busy]="loading() && data()" [attr.aria-busy]="loading()">
+    <table>
+      <thead>
+        <tr>
+          @for (c of columns(); track c.key) {
+            <th scope="col" [class]="c.css ?? ''" [attr.aria-sort]="ariaSort(c.sort)">
+              @if (c.sort) {
+                <button type="button" class="sort" [class.active]="query().sort === c.sort" (click)="sortBy(c.sort)">
+                  {{ c.label }}
+                  <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true">
+                    <path d="M5 1 8.5 5h-7z" [class.lit]="query().sort === c.sort && query().order === 'asc'" />
+                    <path d="M5 11 1.5 7h7z" [class.lit]="query().sort === c.sort && query().order === 'desc'" />
+                  </svg>
+                </button>
+              } @else { {{ c.label }}@if (c.label2) {<br />{{ c.label2 }}} }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody rcvTipGroup>
+        @if (!data() && loading()) {
+          @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+            <tr class="sk-row">@for (c of columns(); track c.key) { <td><span class="sk"></span></td> }</tr>
+          }
+        }
+        @for (r of data()?.rows ?? []; track r.sample_id) {
+          <tr (click)="open(r, $event)">
+            <td class="patient">
+              <a [routerLink]="['/samples', r.sample_id]" [queryParams]="sampleParams(r)" class="pid mono">{{ r.patient_id }}</a>
+              @if (r.n_replicates > 1) { <span class="rep" title="Replicate {{ r.replicate }} of {{ r.n_replicates }} for this patient">rep {{ r.replicate }}/{{ r.n_replicates }}</span> }
+            </td>
+            @if (!scoped()) { <td><span class="src">{{ r.data_source }}</span><span class="build mono">{{ r.genome_build }}</span></td> }
+            <td class="sex">
+              @if (sexLabel(r.sex); as s) { <span [class.muted]="r.sex === 'unknown'">{{ s }}</span> }
+              @else { <span class="empty-val" title="Not given">—</span> }
+            </td>
+            <td class="pheno">
+              @if (r.n_hpo && listOrgans().length) {
+                <div class="organs">
+                  @for (s of listOrgans(); track s.key) {
+                    <span class="organ" [class.on]="r.systems[s.key]" [attr.data-tip]="systemTip(s, r.systems[s.key])">
+                      <rcv-organ-icon [key]="s.key" [size]="20" />
+                    </span>
+                  }
+                </div>
+                <span class="sr-only">{{ r.n_hpo }} HPO terms; organ systems: {{ involved(r) }}</span>
+              } @else if (r.n_hpo) {
+                <span class="muted small">{{ r.n_hpo }} HPO term{{ r.n_hpo > 1 ? 's' : '' }}</span>
+              } @else {
+                <span class="empty-val" title="No HPO terms">—</span>
+              }
+            </td>
+            <td><span class="st-label"><i [class]="'st-dot ' + statusCss(r.status)"></i>{{ statusLabel(r.status) }}</span></td>
+            <td>
+              @if (r.disease_gene || r.disease_variant) {
+                <span class="gene">{{ r.disease_gene }}</span>
+                @if (r.disease_variant) { <span class="var mono" [title]="r.disease_variant">{{ r.disease_variant }}</span> }
+              } @else { <span class="empty-val">—</span> }
+            </td>
+            <td>
+              @if (r.top_gene) {
+                <span class="gene">{{ r.top_gene }}
+                  @if (sameGene(r.top_gene, r.disease_gene)) {
+                    <span class="match" role="img" aria-label="matches the diagnosis" data-tip="Matches the diagnosis">
+                      <svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                  }
+                </span>
+                @if (r.top_hgvsp) { <span class="var mono" [title]="r.top_hgvsp">{{ proteinChange(r.top_hgvsp) }}</span> }
+              } @else { <span class="empty-val">—</span> }
+            </td>
+            @if (query().gene) {
+              <td class="r generank">
+                <span class="num rank-n" [class.top]="r.gene_rank === 1">#{{ r.gene_rank }}</span>
+                <span class="var">{{ r.gene_rows }} {{ r.gene_rows === 1 ? 'variant' : 'variants' }}</span>
+              </td>
+            }
+            <td class="notes" [class.blank]="!r.analysis_name && !r.annotation">
+              @if (r.analysis_name) { <span class="an" [title]="r.analysis_name">{{ r.analysis_name }}</span> }
+              @if (r.annotation) { <span class="ann" [title]="r.annotation">{{ r.annotation }}</span> }
+              @if (!r.analysis_name && !r.annotation) { <span class="empty-val">—</span> }
+            </td>
+            <td class="num date">{{ shortDate(r.created_at) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (data()?.total === 0) {
+      <div class="empty">
+        <p>
+          @if (query().gene && !q() && (scoped() || !source()) && !status() && !systems()) {
+            @if (scoped()) { No sample in {{ name() }} has {{ query().gene.toUpperCase() }} among its candidates. }
+            @else { No sample you can see has {{ query().gene.toUpperCase() }} among its candidates. }
+          } @else {
+            {{ filtered() ? 'No samples match these filters.' : (scoped() ? 'No samples in this data source yet.' : 'No samples yet.') }}
+          }
+        </p>
+        @if (filtered()) { <button type="button" class="btn btn-ghost" (click)="clearFilters()">Clear filters</button> }
+      </div>
+    }
+  </div>
+
+  @if (data()?.total) {
+    <footer class="pager">
+      <span class="muted num">{{ range() }}</span>
+      <label class="size">
+        <span class="muted">Rows per page</span>
+        <select class="input select" (change)="setSize(+$any($event.target).value)">
+          @for (n of pageSizes; track n) { <option [value]="'' + n" [selected]="n === query().page_size">{{ n }}</option> }
+        </select>
+      </label>
+      <div class="pages">
+        <button type="button" class="icon-btn" aria-label="Previous page" [disabled]="query().page <= 1"
+                (click)="goPage(query().page - 1)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+        </button>
+        <span class="num">Page {{ query().page }} of {{ pages() }}</span>
+        <button type="button" class="icon-btn" aria-label="Next page" [disabled]="query().page >= pages()"
+                (click)="goPage(query().page + 1)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>
+        </button>
+      </div>
+    </footer>
+  }
+</section>
+}

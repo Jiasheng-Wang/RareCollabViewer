@@ -1,0 +1,43 @@
+:host { display: block; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.search { position: relative; flex: 0 1 300px; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search .input { height: 38px; padding-left: 36px; }
+.hint { flex: 1 1 320px; font-size: 13.5px; color: var(--muted); }
+
+/* The table: a white panel inside the teal results card */
+.tbl { overflow: hidden; background: var(--results-panel); border-color: var(--results-line); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 1000px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--results-divider); }
+th { padding-top: 10px; padding-bottom: 10px; background: var(--results-head); font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+td { overflow: hidden; }
+td.ev-cell { overflow: visible; }
+th.r, td.r { text-align: right; }
+tbody tr { cursor: pointer; transition: background-color .12s; }
+tbody tr:hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); }
+tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.opened td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+tbody tr.dx { background: color-mix(in srgb, var(--st-solved) 7%, transparent); }
+tbody tr.dx:hover { background: color-mix(in srgb, var(--st-solved) 13%, transparent); }
+
+.rank { font-weight: 600; color: var(--muted); }
+.gene { font-weight: 600; }
+.clip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.nowrap { white-space: nowrap; }
+.flag { display: inline-flex; margin: 4px 6px 0 0; padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.flag.dx { color: color-mix(in srgb, var(--st-solved) 72%, var(--ink)); background: color-mix(in srgb, var(--st-solved) 15%, transparent); }
+.flag.ch { color: var(--cb-weak-ink); background: var(--cb-weak-bg); }
+/* Transmission: one neutral color on purpose (fit with the disease depends on the gene's inheritance model) */
+.flag.trio { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+
+.ev { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.ev-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+.empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 40px 16px; color: var(--muted); }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--results-divider); font-size: 13.5px; }
+.pages { display: inline-flex; align-items: center; gap: 6px; }
+.pages .icon-btn:disabled { opacity: .35; cursor: default; background: none; }

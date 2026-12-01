@@ -1,0 +1,44 @@
+:host { display: block; }
+
+/* Title row: click anywhere on it to fold */
+.ihead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 40px; margin-left: -8px; cursor: pointer; user-select: none; }
+.ihead h2 { font-size: 15px; }
+.fold {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 7px;
+  background: none; color: var(--ink); font: inherit; cursor: pointer;
+}
+.fold:focus-visible { background: var(--surface-2); }
+.chev { color: var(--muted); transform: rotate(90deg); transition: transform .15s ease; }
+.folded .chev { transform: none; }
+
+/* Folded: one line about the patient */
+.sum { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.sum-dx { display: inline-flex; align-items: baseline; gap: 6px; font-size: 14px; }
+.k { font-size: 12.5px; color: var(--muted); }
+.sex {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
+}
+.sex.none { font-weight: 500; color: var(--muted); }
+.count { font-size: 13.5px; color: var(--muted); }
+.mini { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; color: var(--cat-pheno); }
+.mini-i { display: inline-flex; padding: 3px; border-radius: 6px; }
+
+/* Facts: label above value, as many to a row as fit */
+.ibody { padding-top: 10px; }
+.facts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0 0 20px; }
+.fact { min-width: 110px; }
+.fact.dx { min-width: 180px; }
+.fact.wide { flex: 0 1 420px; min-width: 200px; }
+dt { margin-bottom: 4px; font-size: 12.5px; color: var(--muted); }
+dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.gene { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.var { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-2); }
+.path { font-size: 12px; }
+.admin { margin-left: 4px; padding: 0 6px; border-radius: 5px; font-size: 11px; color: var(--muted); background: var(--surface-2); }
+
+@media (hover: hover) {
+  .ihead:hover .fold { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .mini-i:hover { background: color-mix(in srgb, var(--cat-pheno) 12%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }

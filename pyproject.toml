@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "RareCollabViewer"
+version = "0.6.0"
+description = "Build and browse a per-patient portal of RareCollab results"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.5", "fastapi>=0.100", "uvicorn>=0.23"]
+
+[project.scripts]
+rcviewer = "RareCollabViewer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["RareCollabViewer*"]
+
+[tool.setuptools.package-data]
+RareCollabViewer = ["web/**/*"]

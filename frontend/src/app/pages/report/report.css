@@ -1,0 +1,98 @@
+:host { display: block; }
+.back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.back:hover { color: var(--primary); text-decoration: none; }
+
+/* ---- Top: the patient ---- */
+.report-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.report-head h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+.reps { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.reps a { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 7px; font-size: 13px; color: var(--ink-2); text-decoration: none; }
+.reps a span { color: var(--muted); }
+.reps a:hover { color: var(--ink); }
+.reps a.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+.reps a.on b { color: var(--primary); }
+
+/* The patient as one light blue card, apart from the page and from the results below */
+.back { margin-bottom: 12px; }
+.patient {
+  padding: 20px 24px 22px; border-radius: 14px; background: var(--patient-bg);
+  border: 1px solid var(--patient-line); box-shadow: var(--shadow-sm);
+}
+rcv-sample-info { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--patient-line); }
+
+/* ---- Below: RareCollab's results (the heading is for screen readers). The candidate list sits on
+   the page; an open variant is a card with a soft frame, its tab standing on the card's edge. ---- */
+.results { margin-top: 24px; }
+
+/* Tab strip, kept under the top bar */
+.tabbar { position: sticky; top: 60px; z-index: 10; }
+.tabs {
+  display: flex; align-items: flex-end; gap: 2px;
+  min-height: 52px; padding: 10px 0 0; background: var(--bg); overflow-x: auto; scrollbar-width: thin;
+}
+.list .tabs { box-shadow: inset 0 -1px 0 var(--line); }
+/* Once stuck, the bar draws the card's rounded top edge (the card's own has scrolled under it):
+   page color behind the corners, then the edge */
+.variant .tabbar.stuck::before, .variant .tabbar.stuck::after {
+  content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 14px; pointer-events: none;
+}
+.variant .tabbar.stuck::before { background: var(--bg); }
+.variant .tabbar.stuck::after {
+  border: 3px solid var(--results-frame); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--results-bg);
+}
+.tab {
+  position: relative; display: inline-flex; align-items: center; flex: none; height: 40px; padding: 0 14px;
+  border: 0; border-radius: 10px 10px 0 0; background: none; color: var(--muted);
+  font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.count { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+/* "All candidates": a button, filled while the list is shown, outlined while a variant is */
+.tab.all {
+  gap: 7px; height: 34px; margin: 0 10px 3px 0; padding: 0 12px; border-radius: 8px; font-weight: 600;
+  color: var(--primary); background: var(--surface); border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--line));
+}
+.tab.all:not(.active):hover { background: var(--primary-soft); }
+.tab.all .count { margin-left: 1px; color: var(--primary); background: var(--primary-soft); }
+.tab.all.active { color: var(--primary-ink); background: var(--primary); border-color: var(--primary); }
+.tab.all.active .count { color: var(--primary-ink); background: color-mix(in srgb, var(--primary-ink) 20%, transparent); }
+
+/* Variant tabs; the open one has the frame's teal and flows into the card's edge with soft corners */
+.vtab { padding: 0 4px 0 0; }
+.vtab:not(.active):hover { color: var(--ink); background: color-mix(in srgb, var(--results-frame) 35%, transparent); }
+.vtab.active { color: var(--results-frame-ink); background: var(--results-frame); font-weight: 600; }
+.vtab.active::before, .vtab.active::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
+.vtab.active::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--results-frame) 10px); }
+.vtab.active::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--results-frame) 10px); }
+.tab-label {
+  max-width: 240px; height: 100%; padding: 0 6px 0 12px; border: 0; background: none; color: inherit;
+  font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.close {
+  display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px;
+  background: none; color: inherit; opacity: .75; cursor: pointer;
+}
+.close:hover { opacity: 1; background: color-mix(in srgb, currentColor 15%, transparent); }
+
+/* The list has no card; a variant is a card with rounded corners like the patient card */
+.view { padding-top: 16px; }
+.variant .view {
+  padding: 18px 24px 20px; background: var(--results-bg);
+  border: 3px solid var(--results-frame); border-radius: 14px;
+}
+.vmsg { margin: 16px 24px; }
+.missing { margin-top: 16px; padding: 40px 24px; text-align: center; }
+.missing h1 { font-size: 20px; }
+.missing p { margin-top: 8px; color: var(--muted); }
+.loading { display: grid; place-items: center; padding: 80px 0; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .patient { padding: 16px 14px 18px; }
+  .report-head h1 { font-size: 22px; }
+  .tabs { padding-top: 8px; }
+  .variant .view { padding: 14px 14px 16px; border-radius: 12px; }
+  .variant .tabbar.stuck::before, .variant .tabbar.stuck::after { height: 12px; }
+  .variant .tabbar.stuck::after { border-radius: 12px 12px 0 0; }
+  .vmsg { margin: 14px; }
+}

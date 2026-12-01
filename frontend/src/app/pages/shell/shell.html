@@ -1,0 +1,33 @@
+<header class="appbar">
+  <div class="bar">
+    <a routerLink="/" class="home" aria-label="RareCollab Diagnostic Report, home"><rcv-brand [full]="true" /></a>
+    <nav aria-label="Main">
+      <a routerLink="/overview" [class.active]="section() === 'overview'" [attr.aria-current]="section() === 'overview' ? 'page' : null">Overview</a>
+      <a routerLink="/samples" [class.active]="section() === 'all'" [attr.aria-current]="section() === 'all' ? 'page' : null"
+         title="Samples of all data sources">Samples</a>
+      @if (tabs().length) {
+        <span class="divider" aria-hidden="true"></span>
+        @for (t of tabs(); track t.name) {
+          @let on = section() === 'source:' + t.name;
+          <span class="stab" [class.active]="on">
+            <!-- Data source icon; on hover it turns into the close button -->
+            <button type="button" class="x" [attr.aria-label]="'Close ' + t.name" title="Close" (click)="close(t.name)">
+              <svg class="db" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <ellipse cx="8" cy="3.8" rx="5" ry="1.9" /><path d="M3 3.8v8.4c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V3.8M3 8c0 1 2.2 1.9 5 1.9S13 9 13 8" />
+              </svg>
+              <svg class="cross" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+            </button>
+            <a [routerLink]="t.link" [title]="t.name" [attr.aria-current]="on ? 'page' : null">{{ t.name }}</a>
+          </span>
+        }
+      }
+    </nav>
+    <div class="right">
+      <rcv-theme-toggle />
+      <rcv-account-menu />
+    </div>
+  </div>
+</header>
+<main class="content">
+  <router-outlet />
+</main>

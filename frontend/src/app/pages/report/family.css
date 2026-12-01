@@ -1,0 +1,71 @@
+:host { display: block; }
+.line .muted { font-size: 13.5px; }
+.grow { flex: 1; }
+.small { font-size: 13px; }
+
+/* Transmission: one neutral color on purpose. Whether it supports the diagnosis depends on the
+   gene's inheritance model, a separate judgement (as in RareCollab's own report). */
+.trio {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--accent);
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.meaning { max-width: 92ch; font-size: 14px; color: var(--ink-2); }
+.meaning .k { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; font-size: 12.5px; color: var(--muted); }
+.meaning b { color: var(--ink); }
+.sep { margin: 0 6px; color: var(--muted); }
+
+.cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 36px; margin-top: 14px; }
+.ped-wrap { margin: 0; max-width: 100%; overflow-x: auto; }
+.ped { display: block; overflow: visible; }
+.ln { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.sh { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.6; }
+.node.affected .sh { fill: var(--ink-2); }
+.node.dashed .sh { stroke-dasharray: 3 3; stroke: var(--muted); opacity: .7; }
+.q { font-size: 13px; font-weight: 600; fill: var(--muted); text-anchor: middle; }
+.lbl { font-size: 12px; fill: var(--ink-2); text-anchor: middle; font-weight: 500; }
+.gt { font-size: 11.5px; text-anchor: middle; fill: var(--muted); }
+.c-carries .gt { fill: var(--primary); font-weight: 600; }
+.c-not_called .gt, .c-other .gt { fill: var(--cb-weak-ink); }
+.c-not_supplied .gt { fill: color-mix(in srgb, var(--muted) 70%, transparent); font-style: italic; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw {
+  display: inline-grid; place-items: center; width: 11px; height: 11px; border: 1.4px solid var(--ink-2); border-radius: 2px;
+  font-size: 9px; font-style: normal; font-weight: 700; line-height: 1;
+}
+.sw.filled { background: var(--ink-2); }
+.sw.dashed { border-style: dashed; border-color: var(--muted); }
+.sw.dia { transform: rotate(45deg) scale(.85); }
+
+.tables { flex: 1 1 340px; min-width: 0; display: grid; gap: 14px; overflow-x: auto; }
+.rel { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rel th, .rel td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--results-line); }
+.rel thead th { padding-top: 0; font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.rel thead th .tip-i { margin-left: 5px; vertical-align: -2px; }
+.rel tbody th { font-weight: 600; white-space: nowrap; }
+.rel tbody tr:last-child th, .rel tbody tr:last-child td { border-bottom: 0; }
+.r { text-align: right !important; }
+.sib-id { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500 !important; }
+.sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.carry { font-weight: 500; }
+.carry.c-carries { color: var(--primary); font-weight: 600; }
+.carry.c-not_called, .carry.c-other { color: var(--cb-weak-ink); }
+
+.caveats { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--results-line); }
+.caveats h4 { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.caveats ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+.caveats li { margin: 4px 0; overflow-wrap: anywhere; }
+.caveats a { font-size: 12.5px; }
+
+.tip-i {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+  border: 1px solid currentColor; font-size: 10px; font-weight: 700; font-style: normal; cursor: help; color: var(--muted);
+}
+.tip-i:hover, .tip-i:focus-visible { color: var(--primary); }
+
+@media (max-width: 640px) {
+  .rel th, .rel td { padding: 7px 6px; }
+  .rel { min-width: 420px; }
+}

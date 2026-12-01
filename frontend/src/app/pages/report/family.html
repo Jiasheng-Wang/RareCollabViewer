@@ -1,0 +1,128 @@
+@switch (view().mode) {
+  @case ('full') {
+    <section class="vmod" [class.folded]="collapsed()">
+      <header class="vmod-head can-fold" (click)="collapsed.set(!collapsed())">
+        <h3>
+          <button type="button" class="vmod-fold" [attr.aria-expanded]="!collapsed()" aria-controls="mod-family">
+            <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>Family
+          </button>
+        </h3>
+        @if (view().badge; as b) { <span class="trio">{{ b }}</span> }
+        <span class="grow"></span>
+        <span class="muted small">{{ summary() }}</span>
+      </header>
+      @if (!collapsed()) {
+        <div id="mod-family" class="vmod-body">
+          @if (view().origin; as o) {
+            <p class="meaning">
+              <span class="k">Transmission<span class="tip-i" [rcvTip]="tips().get('trio_origin') ?? 'Transmission'">i</span></span>
+              <b>{{ words(o) }}</b>@if (view().meaning) { <span class="sep">·</span>{{ view().meaning }} }
+            </p>
+          }
+          <div class="cols">
+            @if (pedigree(); as p) {
+              <figure class="ped-wrap">
+                <svg class="ped" [attr.viewBox]="'0 0 ' + p.width + ' ' + p.height" [attr.width]="p.width" [attr.height]="p.height"
+                     role="img" [attr.aria-label]="pedLabel()">
+                  @for (d of p.lines; track $index) { <path [attr.d]="d" class="ln" /> }
+                  @for (n of p.nodes; track $index) {
+                    <g [class]="'node ' + n.affected + ' c-' + n.carriage" [class.dashed]="n.dashed">
+                      @switch (n.shape) {
+                        @case ('square') { <rect [attr.x]="n.x - 14" [attr.y]="n.y - 14" width="28" height="28" rx="2" class="sh" /> }
+                        @case ('circle') { <circle [attr.cx]="n.x" [attr.cy]="n.y" r="14" class="sh" /> }
+                        @default { <polygon [attr.points]="diamond(n)" class="sh" /> }
+                      }
+                      @if (n.affected === 'unknown' && !n.dashed) { <text [attr.x]="n.x" [attr.y]="n.y + 4.5" class="q">?</text> }
+                      <text [attr.x]="n.x" [attr.y]="n.y + 33" class="lbl">{{ shortLabel(n.label) }}</text>
+                      <text [attr.x]="n.x" [attr.y]="n.y + 48" class="gt">{{ genotypeText(n) }}</text>
+                    </g>
+                  }
+                </svg>
+                <figcaption class="legend">
+                  <span><i class="sw filled"></i>affected</span>
+                  <span><i class="sw"></i>unaffected</span>
+                  <span><i class="sw">?</i>unknown</span>
+                  <span><i class="sw dashed"></i>not supplied</span>
+                  <span><i class="sw dia"></i>sex not given</span>
+                </figcaption>
+              </figure>
+            }
+            <div class="tables">
+              <table class="rel">
+                <thead><tr><th scope="col"><span class="sr-only">Parent</span></th><th scope="col">At this variant</th>
+                  <th scope="col" class="r">Depth</th>
+                  <th scope="col">Ref,alt<span class="tip-i" [rcvTip]="tips().get('mother_AD') ?? 'Reference,alternate read counts'">i</span></th>
+                  <th scope="col">Affected</th></tr></thead>
+                <tbody>
+                  @for (p of [view().mother, view().father]; track p.role) {
+                    <tr>
+                      <th scope="row">{{ p.role === 'mother' ? 'Mother' : 'Father' }}</th>
+                      @if (p.supplied) {
+                        <td>
+                          <span [class]="'carry c-' + p.carriage">{{ p.stateText }}</span>
+                          @if (p.gt) { <span class="sub mono" [title]="tips().get('mother_GT') ?? ''">GT {{ p.gt }}</span> }
+                        </td>
+                        <td class="r num">{{ p.dp ?? '—' }}</td>
+                        <td class="mono">{{ p.ad ?? '—' }}</td>
+                        <td>{{ p.affected ?? '—' }}</td>
+                      } @else {
+                        <td colspan="4" class="muted">Not supplied</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              @if (view().siblings.length) {
+                <table class="rel">
+                  <thead><tr><th scope="col">Sibling<span class="tip-i" [rcvTip]="tips().get('sibling_sharing') ?? 'Siblings'">i</span></th>
+                    <th scope="col">This allele</th><th scope="col">Affected</th></tr></thead>
+                  <tbody>
+                    @for (s of view().siblings; track $index) {
+                      <tr>
+                        <th scope="row" class="mono sib-id" [title]="s.id">{{ s.id }}</th>
+                        <td><span [class]="'carry c-' + s.carriage">{{ carriageText[s.carriage] }}</span></td>
+                        <td>{{ s.affected ?? '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+          </div>
+          @if (view().notes.length) {
+            <div class="caveats">
+              <h4>Caveats<span class="tip-i" [rcvTip]="tips().get('trio_note') ?? 'Why this reading may be weaker than it looks'">i</span></h4>
+              <ul>
+                @for (n of view().notes; track $index) {
+                  <li>
+                    {{ n.text }}
+                    @if (n.link; as l) {
+                      @if (l.index !== null) { <a href="#" class="mono" (click)="open($event, l.index)">{{ l.label }}</a> }
+                      @else { <span class="mono">{{ l.label }}</span> }
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+  @case ('none') {
+    <section class="vmod line">
+      <div class="vmod-head"><h3 class="vmod-static">Family</h3><span class="muted">No relatives were supplied for this patient</span></div>
+    </section>
+  }
+  @case ('not_annotated') {
+    <section class="vmod line">
+      <div class="vmod-head"><h3 class="vmod-static">Family</h3><span class="muted">Relatives were not annotated for this sample (RareCollab step 5 was not run)</span></div>
+    </section>
+  }
+  @default {
+    <section class="vmod line">
+      <div class="vmod-head"><h3 class="vmod-static">Family</h3><span class="muted">No family information in this result (made before RareCollab 3.0)</span></div>
+    </section>
+  }
+}

@@ -1,0 +1,59 @@
+<div class="auth-page split">
+  <aside class="art">
+    <rcv-helix orientation="vertical" [story]="false" [axis]="0.24" [particleCount]="60" />
+    <div class="art-top">
+      <a routerLink="/" aria-label="RareCollab Diagnostic Report, home"><rcv-brand /></a>
+    </div>
+    <div class="art-copy">
+      <h2>RareCollab Diagnostic Report</h2>
+      <p>Ranked candidate variants for each patient, with the DNA, RNA and phenotype evidence behind every call.</p>
+    </div>
+  </aside>
+
+  <main class="form-side">
+    <div class="form-top">
+      <a routerLink="/" class="home" aria-label="Home"><rcv-brand /></a>
+      <rcv-theme-toggle />
+    </div>
+
+    <div class="form-box">
+      <h1>Sign in</h1>
+      <p class="sub">Use the account issued by your administrator.</p>
+
+      @if (expired() && !error()) {
+        <div class="note" role="status">Your session has ended. Please sign in again.</div>
+      }
+      @if (error(); as e) {
+        <div class="alert" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
+          <span>{{ e }}</span>
+        </div>
+      }
+
+      <form (submit)="submit($event)" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input #user id="username" name="username" class="input" type="text" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" required
+                 [value]="username()" (input)="username.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input id="password" name="password" class="input" [type]="show() ? 'text' : 'password'"
+                   autocomplete="current-password" required
+                   [value]="password()" (input)="password.set($any($event.target).value)" />
+            <button type="button" class="reveal" (click)="show.set(!show())"
+                    [attr.aria-label]="show() ? 'Hide password' : 'Show password'">{{ show() ? 'Hide' : 'Show' }}</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" [disabled]="busy()">
+          @if (busy()) { <span class="spinner" aria-hidden="true"></span> Signing in } @else { Sign in }
+        </button>
+      </form>
+      <p class="help">Forgot your password? Ask your administrator to reset it.</p>
+    </div>
+
+    <p class="foot"><a routerLink="/">Back to the home page</a></p>
+  </main>
+</div>

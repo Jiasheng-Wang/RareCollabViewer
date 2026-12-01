@@ -1,0 +1,83 @@
+<div class="tools">
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <input class="input" type="search" placeholder="Filter by gene or variant" aria-label="Filter candidates"
+           [value]="filter()" (input)="onFilter($any($event.target).value)" />
+  </div>
+  <p class="hint">
+    {{ variants().length.toLocaleString() }} candidates in {{ nGenes() }} genes, in RareCollab's final order.
+    Select a row to open the variant in its own tab.
+  </p>
+</div>
+
+<div class="panel tbl">
+  @if (matches().length) {
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width: 64px" /><col style="width: 170px" /><col style="width: 150px" />
+          <col style="width: 190px" /><col style="width: 190px" /><col />
+        </colgroup>
+        <thead>
+          <tr><th class="r">Rank</th><th>Gene</th><th>Location</th><th>HGVSc</th><th>HGVSp</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+          @for (v of pageRows(); track v.index) {
+            <tr tabindex="0" [class.opened]="openedSet().has(v.index)" [class.dx]="isDx(v)"
+                (click)="openVariant.emit(v.index)" (keydown.enter)="openVariant.emit(v.index)">
+              <td class="rank r num">{{ v.rank }}</td>
+              <td>
+                <span class="gene clip">{{ gene(v) }}</span>
+                @if (isDx(v)) { <span class="flag dx">Diagnosis gene</span> }
+                @if (v.partners.length) { <span class="flag ch" [title]="partnerTitle(v)">Compound het</span> }
+                @if (trio(v); as t) { <span class="flag trio" [title]="trioTitle(v)">{{ t }}</span> }
+              </td>
+              <td class="num nowrap">
+                @if (location(v); as loc) { {{ loc }} } @else { <span class="empty-val">—</span> }
+              </td>
+              <td>
+                @if (hgvs(v.values['HGVSc']); as h) {
+                  <span class="clip mono" [title]="h.main">{{ h.main }}</span>
+                  @if (h.id) { <span class="clip sub">{{ h.id }}</span> }
+                } @else { <span class="empty-val">—</span> }
+              </td>
+              <td>
+                @if (hgvs(v.values['HGVSp']); as h) {
+                  <span class="clip mono" [title]="h.main">{{ h.main }}</span>
+                  @if (h.id) { <span class="clip sub">{{ h.id }}</span> }
+                } @else { <span class="empty-val">—</span> }
+              </td>
+              <td class="ev-cell"><div class="ev">
+                @for (m of modules(); track m.name) {
+                  @if (!isEmpty(v.values[m.conclusion])) {
+                    <span class="ev-item" [title]="conclusionTip(m, v.values[m.conclusion], layout())">{{ m.short }} <span class="cb" [class]="conclusionClass(v.values[m.conclusion], layout())">{{ v.values[m.conclusion] }}</span></span>
+                  }
+                }
+                @if (!hasConclusions(v)) { <span class="sub">No module conclusions</span> }
+              </div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty">
+      No candidates match “{{ filter() }}”.
+      <button type="button" class="btn btn-quiet" (click)="filter.set(''); page.set(1)">Clear the filter</button>
+    </div>
+  }
+  @if (showPager() && matches().length) {
+    <footer class="pager">
+      <span class="muted num">{{ range() }}@if (filter().trim()) { matching ({{ variants().length }} total) }</span>
+      <div class="pages">
+        <button type="button" class="icon-btn" aria-label="Previous page" [disabled]="current() <= 1" (click)="page.set(current() - 1)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+        </button>
+        <span class="num">Page {{ current() }} of {{ pages() }}</span>
+        <button type="button" class="icon-btn" aria-label="Next page" [disabled]="current() >= pages()" (click)="page.set(current() + 1)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>
+        </button>
+      </div>
+    </footer>
+  }
+</div>

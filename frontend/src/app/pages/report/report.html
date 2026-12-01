@@ -1,0 +1,85 @@
+<!-- Top: the patient. Everything here is the same whichever variant is open. -->
+<div class="zone">
+  <a [routerLink]="back().link" class="back">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+    Back to {{ back().label }}
+  </a>
+
+  @if (error(); as e) {
+    <div class="panel missing"><h1>Sample not available</h1><p>{{ e }}</p></div>
+  } @else if (detail(); as d) {
+    <div class="patient">
+      <header class="report-head">
+        <div>
+          <h1 class="mono">{{ d.sample.patient_id }}</h1>
+          <div class="meta">
+            <span class="badge">{{ d.sample.data_source }}</span>
+            <span class="badge mono">{{ d.sample.genome_build }}</span>
+            <span class="st-label"><i [class]="'st-dot ' + statusCss(d.sample.status)"></i>{{ statusLabel(d.sample.status) }}</span>
+          </div>
+        </div>
+        @if (d.replicates.length > 1) {
+          <nav class="reps" aria-label="Replicates of this patient">
+            @for (r of d.replicates; track r.sample_id) {
+              <a [routerLink]="['/samples', r.sample_id]" [class.on]="r.sample_id === d.sample.sample_id"
+                 [attr.aria-current]="r.sample_id === d.sample.sample_id ? 'page' : null"
+                 [title]="r.annotation ?? ''">
+                <b>Rep {{ r.replicate }}</b>@if (r.analysis_name) { <span>{{ r.analysis_name }}</span> }
+              </a>
+            }
+          </nav>
+        }
+      </header>
+      <rcv-sample-info [sample]="d.sample" [organs]="organs()" [(collapsed)]="infoCollapsed" />
+    </div>
+  } @else {
+    <div class="loading" aria-busy="true"><span class="spinner"></span></div>
+  }
+</div>
+
+<!-- Below: RareCollab's results for this sample: the candidate list on the page, an open variant as a card -->
+@if (detail(); as d) {
+  <section class="results" [class.list]="viewIndex() === null" [class.variant]="viewIndex() !== null" aria-labelledby="results-title">
+    <h2 id="results-title" class="sr-only">RareCollab results</h2>
+    <div #tabsAnchor></div>
+    @if (variantsError(); as e) {
+      <div class="alert vmsg" role="alert"><span>{{ e }}</span></div>
+    } @else if (variants(); as vs) {
+      <div class="tabbar" [class.stuck]="stuck()">
+      <nav class="tabs" aria-label="Report views">
+        <button type="button" class="tab all" [class.active]="viewIndex() === null" [attr.aria-current]="viewIndex() === null ? 'page' : null"
+                (click)="showList()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M5.5 4h8M5.5 8h8M5.5 12h8" /><circle cx="2.6" cy="4" r=".9" fill="currentColor" stroke="none" />
+            <circle cx="2.6" cy="8" r=".9" fill="currentColor" stroke="none" /><circle cx="2.6" cy="12" r=".9" fill="currentColor" stroke="none" />
+          </svg>
+          All candidates <span class="count">{{ vs.length.toLocaleString() }}</span>
+        </button>
+        @for (i of openList(); track i) {
+          <span class="tab vtab" [class.active]="viewIndex() === i">
+            <button type="button" class="tab-label" [title]="labelOf(i)" [attr.aria-current]="viewIndex() === i ? 'page' : null"
+                    (click)="showVariant(i)">{{ labelOf(i) }}</button>
+            <button type="button" class="close" [attr.aria-label]="'Close ' + labelOf(i)" title="Close" (click)="closeVariant(i, $event)">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+            </button>
+          </span>
+        }
+      </nav>
+      </div>
+      <div class="view">
+        @if (current(); as v) {
+          @for (cur of [v]; track cur.index) {
+            <rcv-variant-detail [variant]="cur" [sections]="sections()" [modules]="modules()" [byVarId]="byVarId()"
+                                [layout]="layout()" [sex]="d.sample.sex" [(folds)]="modFolds"
+                                [diseaseGene]="diseaseGene()" (openVariant)="openVariant($event)" />
+          }
+        } @else {
+          <rcv-candidates [variants]="vs" [modules]="modules()" [layout]="layout()" [opened]="openList()" [diseaseGene]="diseaseGene()"
+                          [(filter)]="candFilter" [(page)]="candPage" (openVariant)="openVariant($event)" />
+        }
+      </div>
+    } @else {
+      <div class="loading" aria-busy="true"><span class="spinner"></span></div>
+    }
+  </section>
+}

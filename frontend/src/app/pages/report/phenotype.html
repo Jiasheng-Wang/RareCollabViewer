@@ -1,0 +1,61 @@
+<section class="pheno" aria-labelledby="pheno-title">
+  <div class="phead">
+    <h3 id="pheno-title">Phenotype</h3>
+    <span class="sex" [class.none]="!sexGiven()">{{ sexText() }}</span>
+    <span class="count">{{ countText() }}</span>
+  </div>
+
+  @if (!terms().length) {
+    <p class="note">No HPO terms were given for this sample.</p>
+  } @else if (!systems().length) {
+    <!-- No organ systems on this portal (or not loaded yet): the plain term list -->
+    <ul class="tlist flat">
+      @for (t of terms(); track t.id) {
+        <li class="term"><span class="tid mono">{{ t.id }}</span>&ngsp;<span class="tname">{{ t.name ?? '' }}</span></li>
+      }
+    </ul>
+    @if (organs()) { <p class="note small">Organ systems are not loaded on this portal yet.</p> }
+  } @else {
+    <div class="tiles">
+      @for (tile of tiles(); track tile.system.key) {
+        @let all = expanded().has(tile.system.key);
+        <section class="tile" [attr.aria-labelledby]="'pheno-' + tile.system.key">
+          <h4 class="thead" [id]="'pheno-' + tile.system.key">
+            <rcv-organ-icon [key]="tile.system.key" [size]="20" />
+            <span class="label">{{ tile.system.label }}</span>
+            <span class="n" [attr.aria-label]="tile.terms.length + ' terms'">{{ tile.terms.length }}</span>
+          </h4>
+          <ul class="tlist">
+            @for (t of tile.terms; track t.id; let i = $index) {
+              @if (i < shown || all) {
+                <li class="term" [attr.title]="termTitle(t)">
+                  <span class="tid mono">{{ t.id }}</span>&ngsp;
+                  <span class="tname">{{ t.name ?? '' }}@if (obsoleteTag(t)) { <span class="tag">obsolete</span> }</span>
+                </li>
+              }
+            }
+          </ul>
+          @if (tile.terms.length > shown) {
+            <button type="button" class="linkbtn" [attr.aria-expanded]="all" (click)="toggleTile(tile.system.key)">
+              {{ all ? 'Show fewer' : '+' + (tile.terms.length - shown) + ' more' }}
+            </button>
+          }
+        </section>
+      }
+    </div>
+
+    @if (unplaced().length) {
+      <p class="foot">
+        <span class="lead">Not in an organ system</span>&ngsp;
+        @for (t of unplaced(); track t.id; let last = $last) {
+          <span class="uterm">
+            <span class="mono">{{ t.id }}</span>
+            @if (t.name) {&ngsp;<span>{{ t.name }}</span>}
+            @if (unplacedNote(t); as note) {&ngsp;<i>({{ note }})</i>}
+          </span>
+          @if (!last) {&ngsp;<span class="sep" aria-hidden="true">·</span>&ngsp;}
+        }
+      </p>
+    }
+  }
+</section>

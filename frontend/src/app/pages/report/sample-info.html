@@ -1,0 +1,55 @@
+@let s = sample();
+<section class="info" [class.folded]="collapsed()" aria-labelledby="info-title">
+  <!-- The whole row folds the block; the button is the keyboard control (its click bubbles here) -->
+  <header class="ihead" rcvTipGroup (click)="toggle()">
+    <h2 id="info-title">
+      <button type="button" class="fold" [attr.aria-expanded]="!collapsed()" aria-controls="info-body">
+        <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>
+        Sample information
+      </button>
+    </h2>
+    @if (collapsed()) {
+      <span class="sum">
+        <!-- &ngsp;: real spaces for copying and screen readers; the flex gaps do the layout -->
+        <span class="sum-dx"><span class="k">Diagnosis</span>&ngsp;
+          @if (s.disease_gene) { <b>{{ s.disease_gene }}</b> } @else { <span class="muted">not provided</span> }
+        </span>&ngsp;
+        <span class="sex" [class.none]="!sexGiven()">{{ sexText() }}</span>&ngsp;
+        <span class="count">{{ countText() }}</span>
+        @if (tiles().length) {
+          <span class="mini" role="list" aria-label="Organ systems with HPO terms">
+            @for (t of tiles(); track t.system.key) {
+              <span class="mini-i" role="listitem" [attr.data-tip]="tip(t)" [attr.aria-label]="t.system.label + ', ' + t.terms.length">
+                <rcv-organ-icon [key]="t.system.key" [size]="18" />
+              </span>
+            }
+          </span>
+        }
+      </span>
+    }
+  </header>
+
+  @if (!collapsed()) {
+    <div id="info-body" class="ibody">
+      <dl class="facts">
+        <div class="fact dx">
+          <dt>Diagnosis</dt>
+          <dd>
+            @if (s.disease_gene || s.disease_variant) {
+              <span class="gene">{{ s.disease_gene || '—' }}</span>
+              @if (s.disease_variant) { <span class="var mono">{{ s.disease_variant }}</span> }
+            } @else { <span class="empty-val">Not provided</span> }
+          </dd>
+        </div>
+        @if (s.analysis_name) { <div class="fact"><dt>Analysis</dt><dd>{{ s.analysis_name }}</dd></div> }
+        @if (s.annotation) { <div class="fact wide"><dt>Annotation</dt><dd>{{ s.annotation }}</dd></div> }
+        <div class="fact"><dt>Imported</dt><dd class="num">{{ shortDate(s.created_at) }}</dd></div>
+        @if (s.source_file) {
+          <div class="fact wide"><dt>Source file <span class="admin">admins only</span></dt><dd class="mono path">{{ s.source_file }}</dd></div>
+        }
+      </dl>
+      <rcv-phenotype [terms]="s.phenotype" [sex]="s.sex" [organs]="organs()" />
+    </div>
+  }
+</section>

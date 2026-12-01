@@ -1,0 +1,148 @@
+<ng-template #tileTpl let-t>
+  <div class="tile">
+    <dt>{{ t.label }}@if (t.tip) { <span class="tip-i" [rcvTip]="t.tip">i</span> }</dt>
+    <dd>
+      @if (t.links) {
+        @for (l of t.links; track l.label) {
+          @if (l.index !== null) { <a href="#" class="mono partner" (click)="openPartner($event, l.index)">{{ l.label }}</a> }
+          @else { <span class="mono partner">{{ l.label }}</span> }
+        }
+      } @else if (t.text === null) {
+        <span class="empty-val">—</span>
+      } @else {
+        <span [class.mono]="t.mono">{{ t.text }}</span>
+        @if (t.sub) { <span class="sub">{{ t.sub }}</span> }
+        @if (t.full) {
+          <button type="button" class="linkbtn" (click)="toggleSet(expanded, t.label)">{{ expanded().has(t.label) ? 'Hide full' : 'Show full' }}</button>
+          @if (expanded().has(t.label)) { <div class="fullbox" [class.mono]="t.mono">{{ t.full }}</div> }
+        }
+      }
+    </dd>
+  </div>
+</ng-template>
+
+<ng-template #chev>
+  <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>
+</ng-template>
+
+<div class="vtitle">
+  <span class="rank">Rank {{ variant().rank }}</span>
+  <h2>{{ gene() || '—' }}</h2>
+  @if (isDx()) { <span class="flag dx">Diagnosis gene</span> }
+  @if (variant().partners.length) { <span class="flag ch">Compound het</span> }
+  <span class="vid mono" [title]="varId()">{{ varId() }}</span>
+</div>
+
+<!-- One card for the variant: modules one under another, each folds on its own -->
+<div class="mods">
+  @let infoFolded = folded('info');
+  <section class="vmod" [class.folded]="infoFolded">
+    <header class="vmod-head can-fold" (click)="toggle('info')">
+      <h3>
+        <button type="button" class="vmod-fold" [attr.aria-expanded]="!infoFolded" aria-controls="mod-info">
+          <ng-container *ngTemplateOutlet="chev" />Variant information
+        </button>
+      </h3>
+    </header>
+    @if (!infoFolded) {
+      <div id="mod-info" class="vmod-body">
+        <dl class="grid">
+          @for (t of info(); track t.label) { <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" /> }
+        </dl>
+      </div>
+    }
+  </section>
+
+  @for (s of sectionViews(); track s.name; let i = $index) {
+    @if (s.family && layout()?.family; as texts) {
+      <rcv-family [variant]="variant()" [section]="s.family" [texts]="texts" [byVarId]="byVarId()" [sex]="sex()"
+                  [collapsed]="folded(s.key)" (collapsedChange)="setFolded(s.key, $event)"
+                  (openVariant)="openVariant.emit($event)" />
+    } @else {
+      @let sFolded = folded(s.key, s.foldedByDefault);
+      <section class="vmod" [class.folded]="sFolded">
+        <header class="vmod-head can-fold" (click)="setFolded(s.key, !sFolded)">
+          <h3>
+            <button type="button" class="vmod-fold" [attr.aria-expanded]="!sFolded" [attr.aria-controls]="'mod-' + i">
+              <ng-container *ngTemplateOutlet="chev" /><span>{{ s.name }}@if (s.noInfo) {<span class="muted"> – No information</span>}</span>
+            </button>
+          </h3>
+        </header>
+        @if (!sFolded) {
+          <div [id]="'mod-' + i" class="vmod-body">
+            <ng-container *ngTemplateOutlet="sectionBody; context: { $implicit: s }" />
+          </div>
+        }
+      </section>
+    }
+  }
+
+  @let evFolded = folded('evidence');
+  <section class="vmod evidence" [class.folded]="evFolded">
+    <header class="vmod-head can-fold" (click)="toggle('evidence')">
+      <h3>
+        <button type="button" class="vmod-fold" [attr.aria-expanded]="!evFolded" aria-controls="mod-evidence">
+          <ng-container *ngTemplateOutlet="chev" />Evidence
+        </button>
+      </h3>
+      <span class="note-inline grow">Conclusion and reasoning from each of RareCollab's language-model evidence agents.</span>
+      @if (!evFolded) {
+        <button type="button" class="btn btn-quiet all-agents" (click)="$event.stopPropagation(); toggleAllModules()">
+          {{ allOpen() ? 'Collapse all' : 'Expand all' }}
+        </button>
+      }
+    </header>
+    @if (!evFolded) {
+      <div id="mod-evidence" class="vmod-body">
+        <div class="agents">
+          @for (m of moduleViews(); track m.name; let i = $index) {
+            <details class="module" [open]="openModules().has(i)" (toggle)="onModuleToggle(i, $event)">
+              <summary>
+                <svg class="chev" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <span class="mname">
+                  @if (m.category) { <span class="cat" [class]="m.categoryCss">{{ m.category }}</span> }
+                  {{ m.name }}
+                </span>
+                @if (m.none) { <span class="cb none">No info</span> }
+                @else if (m.conclusion === null) { <span class="cb none">No conclusion</span> }
+                @else { <span class="cb" [class]="m.conclusionCss" [attr.title]="m.meaning">{{ m.conclusion }}</span> }
+                @if (m.event) { <span class="event">Event: {{ m.event }}</span> }
+              </summary>
+              <div class="mbody">
+                @if (m.scale.length) {
+                  <p class="scale" aria-label="Conclusion scale of this agent, weakest to strongest">
+                    @for (x of m.scale; track x.label; let last = $last) {
+                      <span [class.on]="x.on">{{ x.label }}</span>@if (!last) { <span class="arrow" aria-hidden="true">›</span> }
+                    }
+                  </p>
+                }
+                @for (x of m.extras; track x.label) { <p class="extra">{{ x.label }}: {{ x.text }}</p> }
+                @if (m.reasoning) { <div class="reasoning">{{ m.reasoning }}</div> }
+                @else { <p class="note-inline">No information for this variant.</p> }
+              </div>
+            </details>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</div>
+
+<ng-template #sectionBody let-s>
+  @if (s.filled.length) {
+    <dl class="grid">@for (t of s.filled; track t.label) { <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" /> }</dl>
+  } @else {
+    <p class="note">No values for this variant.</p>
+  }
+  @if (s.blank.length) {
+    <div class="more">
+      <button type="button" class="linkbtn" (click)="toggleSet(showBlank, s.name)">
+        {{ showBlank().has(s.name) ? 'Hide' : 'Show' }} {{ s.blank.length }} empty field{{ s.blank.length > 1 ? 's' : '' }}
+      </button>
+    </div>
+    @if (showBlank().has(s.name)) {
+      <dl class="grid blank">@for (t of s.blank; track t.label) { <ng-container *ngTemplateOutlet="tileTpl; context: { $implicit: t }" /> }</dl>
+    }
+  }
+</ng-template>

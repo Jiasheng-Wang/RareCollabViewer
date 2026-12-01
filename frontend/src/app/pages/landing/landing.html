@@ -1,0 +1,128 @@
+<section class="hero" #hero>
+  <div class="aurora" aria-hidden="true"><span></span><span></span></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <rcv-helix class="hero-helix" [axis]="axis()" [variantAt]="0.72" />
+
+  <header class="topbar wrap">
+    <a routerLink="/" class="home" aria-label="RareCollab Diagnostic Report, home"><rcv-brand /></a>
+    <nav class="top-actions">
+      <rcv-theme-toggle />
+      @if (auth.user()) {
+        <rcv-account-menu signOutTo="/" />
+      } @else if (auth.user() === null) {
+        <a class="btn btn-ghost" routerLink="/login">Sign in</a>
+      }
+    </nav>
+  </header>
+
+  <div class="hero-copy wrap">
+    <p class="kicker"><span class="pulse" aria-hidden="true"></span>Multimodal rare-disease diagnosis</p>
+    <h1><span class="t1">RareCollab</span> <span class="t2">Diagnostic Report</span></h1>
+    <p class="lede">
+      Candidate variants for each patient, ranked by RareCollab and shown with the DNA, RNA and
+      phenotype evidence behind every call.
+    </p>
+    <div class="cta">
+      @if (auth.user(); as user) {
+        <a class="btn btn-primary btn-lg" [routerLink]="user.must_change_password ? '/change-password' : '/overview'">Open reports</a>
+      } @else {
+        <a class="btn btn-primary btn-lg" routerLink="/login">Sign in</a>
+      }
+    </div>
+    @if (auth.user() === null) {
+      <p class="access-note">Access by invitation: accounts are issued by an administrator.</p>
+    }
+  </div>
+
+  <div class="stage" #stage>
+    <div class="stage-foot wrap">
+      <div class="legend" aria-hidden="true">
+        <span><i class="nt a"></i>A</span><span><i class="nt c"></i>C</span>
+        <span><i class="nt g"></i>G</span><span><i class="nt t"></i>T</span>
+        <span class="sep"></span>
+        <span><i class="ring"></i>candidate variant</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section id="report" class="section wrap report">
+    <div class="section-head" rcvReveal>
+      <h2>Every candidate comes with its evidence</h2>
+      <p>
+        RareCollab ranks each patient's variants and records, for every evidence module, a conclusion
+        and the reasoning behind it. The report keeps them together, so a reviewer can follow each call
+        back to its source.
+      </p>
+    </div>
+
+    <div class="report-grid">
+      <figure class="schematic panel" rcvReveal>
+        <div class="sch-top">
+          <span class="sk" style="width: 34%"></span>
+          <span class="sch-chip">GRCh38</span>
+          <span class="sk light" style="width: 18%"></span>
+        </div>
+        <div class="sch-head">
+          <span>Rank</span><span>Candidate</span>
+          <span class="h-dna">DNA</span><span class="h-rna">RNA</span><span class="h-pheno">Phenotype</span>
+        </div>
+        @for (r of rows; track r.rank; let i = $index) {
+          <div class="sch-row" [class.sel]="i === 0" [style.--d]="i">
+            <span class="rank num">{{ r.rank }}</span>
+            <span class="cand"><span class="sk dark" [style.width.%]="r.g"></span><span class="sk" [style.width.%]="r.v"></span></span>
+            <span class="marks">@for (m of r.dna; track $index) {<i class="mark dna" [class.on]="m"></i>}</span>
+            <span class="marks">@for (m of r.rna; track $index) {<i class="mark rna" [class.on]="m"></i>}</span>
+            <span class="marks">@for (m of r.pheno; track $index) {<i class="mark pheno" [class.on]="m"></i>}</span>
+          </div>
+          @if (i === 0) {
+            <div class="sch-detail">
+              <div><b class="c-dna">Database</b><span class="sk" style="width: 92%"></span><span class="sk" style="width: 70%"></span></div>
+              <div><b class="c-rna">Gene level</b><span class="sk" style="width: 84%"></span><span class="sk" style="width: 52%"></span></div>
+              <div><b class="c-pheno">HPO</b><span class="sk" style="width: 88%"></span><span class="sk" style="width: 64%"></span></div>
+            </div>
+          }
+        }
+        <figcaption>Schematic: ranked candidates, each with a conclusion from every evidence module.</figcaption>
+      </figure>
+
+      <div class="groups">
+        @for (g of groups; track g.tag) {
+          <div class="group" rcvReveal>
+            <span class="tag" [class]="g.css">{{ g.tag }}</span>
+            <dl>
+              @for (m of g.modules; track m.name) {
+                <div><dt>{{ m.name }}</dt><dd>{{ m.text }}</dd></div>
+              }
+            </dl>
+          </div>
+        }
+        <p class="also" rcvReveal>Alongside the evidence: gene constraint (pLI, LOEUF) and the RNA measurements behind each call.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap review">
+    <div class="section-head" rcvReveal>
+      <h2>How a case is reviewed</h2>
+    </div>
+    <ol class="steps" rcvReveal>
+      @for (s of steps; track s.title; let i = $index) {
+        <li [style.--d]="i">
+          <span class="step-n num">{{ i + 1 }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+</main>
+
+<footer class="footer wrap">
+  <rcv-brand [full]="true" />
+  <span class="muted">
+    @if (version(); as v) { <span class="mono">v{{ v }}</span> }
+  </span>
+</footer>
